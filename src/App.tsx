@@ -97,7 +97,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3EFE7] text-[#171513]">
+    <div className="min-h-screen bg-white text-[#09090B]">
       <ShutterPreloader onDone={() => setStageReady(true)} />
       <PrecisionCursor />
 

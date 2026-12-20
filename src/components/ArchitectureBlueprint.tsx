@@ -8,7 +8,7 @@ interface ArchitectureBlueprintProps {
 }
 
 /**
- * 出版物风格 5 步交互方法论蓝图（暖宣纸 × 炭墨 × 赤陶红高亮）
+ * 现代极简 5 步交互架构蓝图（黑白光学高亮 + 徕卡红点）
  */
 export function ArchitectureBlueprint({
   title,
@@ -25,18 +25,17 @@ export function ArchitectureBlueprint({
   const activeStep = steps[activeIdx] || steps[0]
 
   return (
-    <div className="border border-[#171513]/15 bg-[#EAE3D5]/55 p-5 sm:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171513]/12 pb-3">
-        <p className="font-mono text-[10px] tracking-[0.22em] text-[#B84A27] uppercase">
+    <div className="rounded-3xl border border-[#09090B]/10 bg-[#F5F6F8] p-5 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-mono text-[10.5px] font-semibold tracking-[0.16em] text-[#E11D48] uppercase">
           {title ? title[lang] : lang === 'zh' ? '系统架构蓝图' : 'OPERATIONAL BLUEPRINT'}
         </p>
-        <span className="font-mono text-[10px] tracking-[0.14em] text-[#665E55]">
-          {lang === 'zh' ? '点击任一节点查阅详情' : 'SELECT ANY STAGE'}
+        <span className="font-mono text-[10px] text-[#646770]">
+          {lang === 'zh' ? '点击节点切换详情' : 'CLICK STAGE'}
         </span>
       </div>
 
-      {/* 5 步横向细线节点 */}
-      <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-5">
+      <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-5">
         {steps.map((step, idx) => {
           const isActive = idx === activeIdx
           return (
@@ -44,34 +43,30 @@ export function ArchitectureBlueprint({
               key={step.step}
               type="button"
               onClick={() => setActiveIdx(idx)}
-              className={`border p-3.5 text-left transition-colors ${
+              className={`rounded-2xl border p-3.5 text-left transition-all ${
                 isActive
-                  ? 'border-[#171513] bg-[#171513] text-[#F3EFE7]'
-                  : 'border-[#171513]/14 bg-[#F3EFE7] text-[#171513] hover:border-[#B84A27]'
+                  ? 'border-[#09090B] bg-[#09090B] text-white shadow-lg shadow-black/15'
+                  : 'border-[#09090B]/8 bg-white text-[#09090B] hover:border-[#09090B]/30'
               }`}
             >
               <div className="flex items-center justify-between">
                 <span
-                  className={`font-mono text-[10px] tracking-[0.18em] ${
-                    isActive ? 'text-[#E6B89C]' : 'text-[#B84A27]'
+                  className={`font-mono text-[10px] font-bold ${
+                    isActive ? 'text-[#FB7185]' : 'text-[#E11D48]'
                   }`}
                 >
                   {step.step}
                 </span>
                 {step.highlight && (
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      isActive ? 'bg-[#B84A27]' : 'bg-[#B84A27]/70'
-                    }`}
-                  />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#E11D48]" />
                 )}
               </div>
-              <p className="mt-2 font-editorial text-lg font-medium leading-snug">
+              <p className="mt-2 font-display text-sm font-bold leading-snug">
                 {step.title[lang]}
               </p>
               <p
                 className={`mt-1 text-[11px] leading-snug ${
-                  isActive ? 'text-[#CFC7BD]' : 'text-[#665E55]'
+                  isActive ? 'text-white/65' : 'text-[#646770]'
                 }`}
               >
                 {step.brief[lang]}
@@ -81,12 +76,11 @@ export function ArchitectureBlueprint({
         })}
       </div>
 
-      {/* 当前节点详细说明 */}
-      <div className="mt-4 border-l-2 border-[#B84A27] bg-[#F3EFE7] px-4 py-3.5">
-        <p className="font-mono text-[10px] tracking-[0.18em] text-[#B84A27] uppercase">
-          STAGE {activeStep.step} · {activeStep.title[lang]}
+      <div className="mt-4 rounded-2xl border border-[#09090B]/8 bg-white p-4">
+        <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#E11D48] uppercase">
+          STEP {activeStep.step} · {activeStep.title[lang]}
         </p>
-        <p className="mt-1.5 text-[13px] leading-[1.8] text-[#3F3933]">
+        <p className="mt-1.5 text-[13.5px] leading-[1.8] text-[#272930]">
           {activeStep.detail[lang]}
         </p>
       </div>

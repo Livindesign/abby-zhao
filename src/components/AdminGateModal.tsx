@@ -80,11 +80,11 @@ export function AdminGateModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: 0.25 }}
-            className="relative z-10 w-full max-w-md border border-[#171513]/18 bg-[#F3EFE7] p-6 shadow-2xl sm:p-7"
+            className="relative z-10 w-full max-w-md rounded-3xl border border-[#09090B]/12 bg-white p-6 shadow-2xl sm:p-7"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center bg-[#171513] text-[#F3EFE7]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#09090B] text-white">
                   <LockKey size={18} weight="regular" />
                 </span>
                 <div>
@@ -147,7 +147,7 @@ export function AdminGateModal({
                     value={token}
                     onChange={(e) => setToken(e.target.value)}
                     placeholder="github_pat_... 或 ghp_..."
-                    className="w-full border border-[#171513]/20 bg-white px-3.5 py-2.5 text-sm text-[#171513] focus:border-[#B84A27] focus:outline-none"
+                    className="w-full rounded-xl border border-[#09090B]/15 bg-[#F5F6F8] px-3.5 py-2.5 text-sm text-[#09090B] focus:border-[#09090B] focus:bg-white focus:outline-none"
                   />
                 </div>
               ) : (
@@ -161,7 +161,7 @@ export function AdminGateModal({
                     value={passcode}
                     onChange={(e) => setPasscode(e.target.value)}
                     placeholder="输入管理口令解锁后台"
-                    className="w-full border border-[#171513]/20 bg-white px-3.5 py-2.5 text-sm text-[#171513] focus:border-[#B84A27] focus:outline-none"
+                    className="w-full rounded-xl border border-[#09090B]/15 bg-[#F5F6F8] px-3.5 py-2.5 text-sm text-[#09090B] focus:border-[#09090B] focus:bg-white focus:outline-none"
                   />
                 </div>
               )}
@@ -176,7 +176,7 @@ export function AdminGateModal({
               <button
                 type="submit"
                 disabled={loading}
-                className="flex h-11 w-full items-center justify-center bg-[#171513] font-mono text-xs tracking-[0.18em] text-[#F3EFE7] uppercase transition-colors hover:bg-[#B84A27] disabled:opacity-50"
+                className="flex h-11 w-full items-center justify-center rounded-full bg-[#09090B] text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-[#E11D48] disabled:opacity-50"
               >
                 {loading ? '正在验证身份...' : '验证并进入私有后台'}
               </button>

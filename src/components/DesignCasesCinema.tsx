@@ -8,179 +8,162 @@ interface DesignCasesCinemaProps {
 }
 
 /**
- * 竖向编辑部设计管理卷宗（Sticky Index + Editorial Dossier）：
- * - 彻底抛弃横向电影滚轴卡片，改用左栏粘性卷宗索引 + 右栏大版面杂志级案例档案
- * - 每份卷宗清晰呈现角色、大幅视觉、量化凭证与可点击展开的 5 步治理架构抽屉
+ * 层叠吸附视差设计管理全案（Sticky Stacking Case Cards）：
+ * - Motionsites.ai 标志性立体堆叠卡片动效：3 张超大圆角电影材质卡依次吸附堆叠，
+ *   滚动时后一张从下方丝滑推上覆盖前一张，零 ScrollTrigger 劫持、120 FPS 原生顺滑
+ * - 黑曜石 / 冰川纯白 / 光学深银 三种高级材质交替节奏
  */
 export function DesignCasesCinema({
   cases,
   lang,
   onSelectCase,
 }: DesignCasesCinemaProps) {
+  const cardThemes = [
+    {
+      shell: 'bg-[#09090B] text-white border border-white/10',
+      subText: 'text-white/70',
+      mutedText: 'text-white/50',
+      chip: 'bg-white/10 text-white/90 border border-white/12',
+      metricBox: 'bg-white/6 border border-white/10',
+      btn: 'bg-white text-[#09090B] hover:bg-[#E11D48] hover:text-white',
+    },
+    {
+      shell: 'bg-[#F5F6F8] text-[#09090B] border border-[#09090B]/10',
+      subText: 'text-[#4B4E57]',
+      mutedText: 'text-[#646770]',
+      chip: 'bg-white text-[#09090B] border border-[#09090B]/10',
+      metricBox: 'bg-white border border-[#09090B]/8',
+      btn: 'bg-[#09090B] text-white hover:bg-[#E11D48]',
+    },
+    {
+      shell: 'bg-[#16181D] text-white border border-white/10',
+      subText: 'text-white/72',
+      mutedText: 'text-white/50',
+      chip: 'bg-white/10 text-white/90 border border-white/12',
+      metricBox: 'bg-white/6 border border-white/10',
+      btn: 'bg-white text-[#09090B] hover:bg-[#E11D48] hover:text-white',
+    },
+  ]
+
   return (
-    <section
-      id="dossier"
-      className="w-full border-b border-[#171513]/14 bg-[#F3EFE7] py-20 sm:py-28 lg:py-32"
-    >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* 左侧 4 栏：Sticky 固定卷宗目录 */}
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-24">
-              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.26em] text-[#B84A27] uppercase">
-                <Stack size={14} />
-                <span>
-                  {lang === 'zh'
-                    ? 'ROOM 02 · DESIGN LEADERSHIP DOSSIER'
-                    : 'ROOM 02 · DESIGN LEADERSHIP DOSSIER'}
-                </span>
-              </div>
-
-              <h2 className="mt-4 font-editorial text-4xl font-normal leading-[1.08] tracking-tight text-[#171513] sm:text-5xl">
-                {lang === 'zh' ? (
-                  <>
-                    设计管理与
-                    <br />
-                    <span className="italic text-[#B84A27]">商业视觉全案</span>
-                  </>
-                ) : (
-                  <>
-                    Design Leadership
-                    <br />
-                    <span className="italic text-[#B84A27]">&amp; Brand Dossiers</span>
-                  </>
-                )}
-              </h2>
-
-              <p className="mt-5 text-[14px] leading-[1.85] text-[#5C544B]">
-                {lang === 'zh'
-                  ? '从 58 集团 10+ 人团队 DesignOps 治理，到 0→1 AI 产品矩阵与全国 30 家连锁水晶门店全渠道视觉闭环。点击任一卷宗审阅 5 阶段方法论架构图。'
-                  : 'From 58 Group DesignOps governance across 10+ designers to 0-to-1 AI apps and 30-store brand systems. Select any dossier to inspect its 5-stage operational blueprint.'}
-              </p>
-
-              {/* 左侧快捷锚点索引 */}
-              <div className="mt-10 hidden divide-y divide-[#171513]/12 border-t border-b border-[#171513]/14 lg:block">
-                {cases.map((item, idx) => (
-                  <a
-                    key={item.id}
-                    href={`#case-${item.id}`}
-                    className="group flex items-baseline justify-between gap-4 py-3.5 transition-colors hover:text-[#B84A27]"
-                  >
-                    <div className="flex items-baseline gap-3">
-                      <span className="font-mono text-[10px] text-[#B84A27]">
-                        0{idx + 1}
-                      </span>
-                      <span className="text-[13px] font-medium text-[#171513] transition-colors group-hover:text-[#B84A27]">
-                        {item.title[lang]}
-                      </span>
-                    </div>
-                    <span className="shrink-0 font-mono text-[10px] text-[#665E55]">
-                      {item.year}
-                    </span>
-                  </a>
-                ))}
-              </div>
+    <section id="design-stack" className="w-full bg-[#FAFAFB] py-20 sm:py-28">
+      <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+        {/* 头部标题 */}
+        <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-[#09090B] shadow-xs uppercase">
+              <Stack size={13} className="text-[#E11D48]" />
+              <span>STICKY CASE STACK · DESIGN LEADERSHIP</span>
             </div>
+            <h2 className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-[#09090B] sm:text-5xl lg:text-6xl">
+              {lang === 'zh' ? '设计管理与全案代表作' : 'Selected Leadership Cases'}
+            </h2>
           </div>
+          <p className="max-w-md text-[14px] leading-relaxed text-[#646770]">
+            {lang === 'zh'
+              ? '向下滚动逐层解锁 3 份核心代表作：58 集团风火轮 DesignOps、AI 心理矩阵与 30 店品牌全案、万级珠宝摄影工业化体系。点击任一卡片展开 5 步架构蓝图。'
+              : 'Scroll to stack through 3 flagship dossiers: 58 Group Fenghuolun DesignOps, AI Wellness & 30-Store Brand, and 10K+ Jewelry Studio Pipeline.'}
+          </p>
+        </div>
 
-          {/* 右侧 8 栏：大版面杂志卷宗堆栈 */}
-          <div className="space-y-20 lg:col-span-8 lg:space-y-28">
-            {cases.map((item, idx) => (
+        {/* 层叠吸附大卡栈 */}
+        <div className="space-y-8 pb-8">
+          {cases.map((item, idx) => {
+            const theme = cardThemes[idx % cardThemes.length]
+            const topOffset = 88 + idx * 24
+
+            return (
               <article
                 key={item.id}
-                id={`case-${item.id}`}
-                className="scroll-mt-24 border-t border-[#171513]/18 pt-8"
+                style={{ top: `${topOffset}px` }}
+                className={`kinetic-float-shadow sticky overflow-hidden rounded-[32px] p-6 sm:p-10 lg:p-12 ${theme.shell}`}
               >
-                {/* 卷宗页眉 */}
-                <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.2em] text-[#665E55] uppercase">
-                  <span className="text-[#B84A27]">
-                    DOSSIER 0{idx + 1} · {item.category[lang]}
-                  </span>
-                  <span>
-                    {item.role[lang]} · {item.year}
-                  </span>
-                </div>
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                  {/* 左 6 栏：结构化设计管理叙述与指标 */}
+                  <div className="flex flex-col justify-between lg:col-span-6">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-[0.14em] uppercase">
+                        <span className="text-[#FB7185]">
+                          0{idx + 1} / {item.category[lang]}
+                        </span>
+                        <span className={theme.mutedText}>{item.year}</span>
+                      </div>
 
-                {/* 卷宗主标题与副题 */}
-                <div className="mt-4 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-                  <div>
-                    <h3 className="font-editorial text-3xl font-medium leading-[1.18] tracking-tight text-[#171513] sm:text-4xl">
-                      {item.title[lang]}
-                    </h3>
-                    <p className="mt-2.5 max-w-2xl text-[14px] leading-relaxed text-[#5C544B]">
-                      {item.subtitle[lang]}
-                    </p>
+                      <h3 className="mt-4 font-display text-2xl font-bold leading-[1.18] tracking-tight sm:text-3xl lg:text-[34px]">
+                        {item.title[lang]}
+                      </h3>
+
+                      <p className={`mt-2 text-xs font-medium ${theme.mutedText}`}>
+                        {item.role[lang]}
+                      </p>
+
+                      <p className={`mt-4 text-[14px] leading-[1.85] ${theme.subText}`}>
+                        {item.summary[lang]}
+                      </p>
+
+                      {/* 4 指标微卡 */}
+                      <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                        {item.metrics.map((m) => (
+                          <div
+                            key={m.label.zh}
+                            className={`rounded-2xl px-3.5 py-3 ${theme.metricBox}`}
+                          >
+                            <p className="font-display text-lg font-bold tracking-tight">
+                              {m.value}
+                            </p>
+                            <p className={`mt-0.5 text-[10px] leading-snug ${theme.mutedText}`}>
+                              {m.label[lang]}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {item.tags.slice(0, 4).map((tag) => (
+                          <span
+                            key={tag}
+                            className={`rounded-full px-3 py-1 font-mono text-[10px] ${theme.chip}`}
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onSelectCase(item)}
+                        className={`group inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition-all ${theme.btn}`}
+                      >
+                        <span>
+                          {lang === 'zh' ? '查看 5 步架构蓝图' : 'Open 5-Step Blueprint'}
+                        </span>
+                        <ArrowUpRight
+                          size={15}
+                          className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                      </button>
+                    </div>
                   </div>
 
-                  <button
-                    type="button"
+                  {/* 右 6 栏：全出血大幅视觉封面 */}
+                  <div
                     onClick={() => onSelectCase(item)}
-                    className="group inline-flex shrink-0 items-center gap-2 border border-[#171513] bg-[#171513] px-4 py-2.5 font-mono text-[10px] tracking-[0.18em] text-[#F3EFE7] uppercase transition-colors hover:border-[#B84A27] hover:bg-[#B84A27]"
+                    data-cursor={lang === 'zh' ? '展开蓝图' : 'INSPECT'}
+                    className="group relative aspect-[16/11] w-full cursor-pointer overflow-hidden rounded-[24px] bg-black/20 lg:col-span-6"
                   >
-                    <span>
-                      {lang === 'zh' ? '展开蓝图与全案' : 'Open Blueprint'}
-                    </span>
-                    <ArrowUpRight
-                      size={14}
-                      className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    <img
+                      src={item.coverImage}
+                      alt={item.title[lang]}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                  </button>
-                </div>
-
-                {/* 大幅视觉封面 */}
-                <div
-                  onClick={() => onSelectCase(item)}
-                  data-cursor={lang === 'zh' ? '阅读全案' : 'DOSSIER'}
-                  className="editorial-frame-shadow group relative mt-7 aspect-[16/9] w-full cursor-pointer overflow-hidden bg-[#171513]"
-                >
-                  <img
-                    src={item.coverImage}
-                    alt={item.title[lang]}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
-                  />
-                </div>
-
-                {/* 4 格瑞士细线关键成果数据 */}
-                <div className="mt-6 grid grid-cols-2 border-y border-[#171513]/14 sm:grid-cols-4">
-                  {item.metrics.map((m, mIdx) => (
-                    <div
-                      key={m.label.zh}
-                      className={`py-4 ${
-                        mIdx > 0 ? 'sm:border-l sm:border-[#171513]/12 sm:pl-4' : ''
-                      } ${mIdx % 2 === 1 ? 'border-l border-[#171513]/12 pl-4 sm:pl-4' : 'pr-3'} ${
-                        mIdx >= 2 ? 'border-t border-[#171513]/12 sm:border-t-0' : ''
-                      }`}
-                    >
-                      <p className="font-editorial text-2xl font-semibold text-[#171513]">
-                        {m.value}
-                      </p>
-                      <p className="mt-0.5 font-mono text-[10px] tracking-[0.08em] text-[#665E55]">
-                        {m.label[lang]}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* 摘要正文 + 标签 */}
-                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-12">
-                  <p className="text-[14px] leading-[1.85] text-[#4A433C] sm:col-span-8">
-                    {item.summary[lang]}
-                  </p>
-                  <div className="flex flex-wrap content-start gap-1.5 sm:col-span-4 sm:justify-end">
-                    {item.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="border border-[#171513]/15 bg-[#EAE3D5]/70 px-2.5 py-1 font-mono text-[10px] text-[#4A433C]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
                   </div>
                 </div>
               </article>
-            ))}
-          </div>
+            )
+          })}
         </div>
       </div>
     </section>

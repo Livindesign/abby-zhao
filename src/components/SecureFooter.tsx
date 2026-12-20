@@ -29,10 +29,10 @@ interface SecureFooterProps {
 }
 
 /**
- * 出版物版权页与私密联络档案（Archival Colophon）：
+ * 现代纯白页脚 + 超大圆角深黑加密联络卡：
  * - 面试演示清单说明文字严格置于标题正下方
- * - 教育背景专业置于学校名称下方，右侧年限锁定不换行
- * - 零隐私泄漏：联系方式与完整简历需通过客户端 AES-256 招聘口令解密
+ * - 教育背景专业置于学校名称正下方，右侧年限锁定不换行
+ * - 零隐私裸露，联络方式与完整简历通过客户端 AES-256 口令解密
  */
 export function SecureFooter({
   profile,
@@ -83,142 +83,139 @@ export function SecureFooter({
   }
 
   return (
-    <footer id="colophon" className="w-full bg-[#F3EFE7] text-[#171513]">
-      {/* 模块一：面试现场 1:1 可演示素材清单（说明紧贴标题正下方） */}
-      <div className="mx-auto max-w-[1440px] border-b border-[#171513]/14 px-5 py-20 sm:px-8 lg:px-12">
+    <footer id="secure-footer" className="w-full bg-white text-[#09090B]">
+      {/* 模块一：面试现场可演示清单（说明小字紧贴标题正下方） */}
+      <div className="mx-auto max-w-[1380px] px-5 pt-20 pb-16 sm:px-8 lg:px-12">
         <div className="max-w-3xl">
-          <p className="font-mono text-[10px] tracking-[0.26em] text-[#B84A27] uppercase">
-            LIVE PORTFOLIO REVIEW · 面试现场可演示清单
+          <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#E11D48] uppercase">
+            LIVE INTERVIEW WALKTHROUGH
           </p>
-          <h2 className="mt-3 font-editorial text-3xl font-normal tracking-tight text-[#171513] sm:text-4xl">
+          <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.025em] text-[#09090B] sm:text-4xl">
             {lang === 'zh'
               ? '面试现场 1:1 可演示素材与原片清单'
               : 'Live Interview & Portfolio Review Materials'}
           </h2>
-          <p className="mt-3 text-[13.5px] leading-relaxed text-[#5C544B]">
+          <p className="mt-3 text-[13.5px] leading-relaxed text-[#646770]">
             {lang === 'zh'
-              ? '因尊重企业保密协议与商业客片版权，完整内部组件源码、未裁剪商业原片与客户全案不在公网裸放；面试或业务沟通时可现场屏享以下 4 组完整实录。'
-              : 'To respect corporate NDAs and commercial client copyrights, full internal Figma systems and raw studio sets are presented live during interviews.'}
+              ? '因尊重企业保密协议与商业客片版权，完整内部组件源码、未裁剪商业原片与客户全案不在公网裸放；面试交流时可现场屏享以下 4 组完整实录。'
+              : 'To respect corporate NDAs and commercial copyrights, full internal Figma libraries and raw studio sets are shared live during interviews.'}
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 border-t border-l border-[#171513]/14 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {walkthroughs.map((wt) => (
             <div
               key={wt.id}
-              className="flex flex-col justify-between border-r border-b border-[#171513]/14 bg-[#F3EFE7] p-6 transition-colors hover:bg-[#EAE3D5]/65"
+              className="rounded-3xl border border-[#09090B]/8 bg-[#F5F6F8] p-6 transition-all duration-300 hover:border-[#09090B]/20 hover:bg-white hover:shadow-md"
             >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-editorial text-2xl italic text-[#B84A27]">
-                    {wt.code}
-                  </span>
-                  <span className="border border-[#171513]/14 px-2 py-0.5 font-mono text-[10px] text-[#5C544B]">
-                    {wt.format[lang]}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-[15px] font-semibold leading-snug text-[#171513]">
-                  {wt.title[lang]}
-                </h3>
-                <p className="mt-2.5 text-[12.5px] leading-[1.75] text-[#5C544B]">
-                  {wt.description[lang]}
-                </p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-[#E11D48]">
+                  {wt.code}
+                </span>
+                <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] text-[#646770] shadow-2xs">
+                  {wt.format[lang]}
+                </span>
               </div>
+              <h3 className="mt-4 font-display text-[15px] font-bold leading-snug text-[#09090B]">
+                {wt.title[lang]}
+              </h3>
+              <p className="mt-2 text-[12.5px] leading-relaxed text-[#646770]">
+                {wt.description[lang]}
+              </p>
             </div>
           ))}
         </div>
-      </div>
 
-      {/* 模块二：教育背景（专业在学校正下方，右侧年限锁定不换行） */}
-      <div className="mx-auto max-w-[1440px] border-b border-[#171513]/14 px-5 py-12 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
-          <div className="flex items-center gap-2.5 md:col-span-4">
-            <GraduationCap size={18} className="text-[#B84A27]" />
-            <span className="font-mono text-[11px] tracking-[0.22em] text-[#171513] uppercase">
-              {lang === 'zh' ? '教育背景 · EDUCATION' : 'EDUCATION'}
-            </span>
-          </div>
+        {/* 模块二：教育背景（专业在学校下方，右侧年限不换行） */}
+        <div className="mt-14 border-t border-[#09090B]/10 pt-10">
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
+            <div className="flex items-center gap-2.5 md:col-span-4">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F6F8] text-[#E11D48]">
+                <GraduationCap size={17} />
+              </span>
+              <span className="font-display text-sm font-bold text-[#09090B]">
+                {lang === 'zh' ? '教育背景' : 'Education'}
+              </span>
+            </div>
 
-          <div className="divide-y divide-[#171513]/12 md:col-span-8">
-            {education.map((edu) => (
-              <div
-                key={edu.id}
-                className="flex items-start justify-between gap-6 py-2 first:pt-0"
-              >
-                <div className="min-w-0">
-                  <p className="font-editorial text-2xl font-medium text-[#171513]">
-                    {edu.school[lang]}
-                  </p>
-                  <p className="mt-1 text-[13.5px] text-[#5C544B]">
-                    {edu.degree[lang]}
-                  </p>
-                  {edu.note && (
-                    <p className="mt-1 font-mono text-[10px] text-[#B84A27]">
-                      {edu.note[lang]}
+            <div className="divide-y divide-[#09090B]/8 md:col-span-8">
+              {education.map((edu) => (
+                <div
+                  key={edu.id}
+                  className="flex items-start justify-between gap-6 py-2 first:pt-0"
+                >
+                  <div className="min-w-0">
+                    <p className="font-display text-lg font-bold text-[#09090B]">
+                      {edu.school[lang]}
                     </p>
-                  )}
+                    <p className="mt-1 text-sm text-[#646770]">
+                      {edu.degree[lang]}
+                    </p>
+                    {edu.note && (
+                      <span className="mt-2 inline-block rounded-full bg-[#F5F6F8] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#E11D48]">
+                        {edu.note[lang]}
+                      </span>
+                    )}
+                  </div>
+                  <span className="shrink-0 whitespace-nowrap pt-1 font-mono text-xs font-medium text-[#646770]">
+                    {edu.period}
+                  </span>
                 </div>
-                <span className="shrink-0 whitespace-nowrap pt-1 font-mono text-[12px] tracking-[0.12em] text-[#5C544B]">
-                  {edu.period}
-                </span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* 模块三：暗房版权尾页（深炭黑收尾 + 加密联络保险库） */}
-      <div className="bg-[#100F0E] text-[#F3EFE7]">
-        <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
+        {/* 模块三：现代超大圆角深黑联络收尾舞台 */}
+        <div className="kinetic-float-shadow relative mt-16 overflow-hidden rounded-[36px] bg-[#09090B] p-8 text-white sm:p-12 lg:p-16">
+          <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#E11D48]/18 blur-3xl" />
+
+          <div className="relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <p className="font-mono text-[10px] tracking-[0.28em] text-[#B84A27] uppercase">
-                {profile.availability[lang]}
+              <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-[#FB7185] uppercase">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E11D48]" />
+                <span>{profile.availability[lang]}</span>
               </p>
-              <p className="mt-4 font-editorial text-5xl leading-none font-normal tracking-tight text-[#F3EFE7] sm:text-7xl lg:text-[84px]">
-                Abby Zhao
-                <span className="ml-4 font-editorial text-3xl italic text-[#B84A27] sm:text-5xl">
-                  赵镜
-                </span>
-              </p>
-              <p className="mt-5 max-w-xl text-[14px] leading-[1.85] text-[#A39B91]">
+              <h2 className="mt-4 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
+                {lang === 'zh' ? '开启下一段视觉与商业合作' : 'Let’s Create Something Iconic.'}
+              </h2>
+              <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-white/65">
                 {lang === 'zh'
-                  ? '为保护个人隐私，公网页面不裸放手机号、个人邮箱或直链简历 PDF。招聘方与商业合作方可通过专属口令解密私密联络档案。'
-                  : 'To safeguard personal privacy, no direct phone, email, or public PDF resume is exposed. Recruiters and clients may unlock verified contact credentials with an interview passcode.'}
+                  ? '全站零裸露手机号、个人邮箱及公网简历 PDF。招聘方与品牌合作方可使用专属访问码在浏览器本地解密查看私密联络信息。'
+                  : 'Zero public phone numbers, personal emails, or direct PDF links. Recruiters and brand partners may decrypt verified contact info locally via passcode.'}
               </p>
             </div>
 
-            <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
+            <div className="flex flex-col items-start gap-3.5 lg:col-span-5 lg:items-end">
               <button
                 type="button"
                 onClick={() => setVaultOpen(true)}
-                className="group inline-flex items-center gap-3 bg-[#B84A27] px-7 py-4 font-mono text-[11px] tracking-[0.2em] text-[#F3EFE7] uppercase transition-colors hover:bg-[#F3EFE7] hover:text-[#100F0E]"
+                className="group inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-bold text-[#09090B] transition-all hover:scale-[1.03] hover:bg-[#E11D48] hover:text-white"
               >
-                <LockSimple size={15} />
+                <LockSimple size={16} />
                 <span>
                   {lang === 'zh'
                     ? '解锁私密联络与完整简历'
                     : 'Unlock Private Contact & CV'}
                 </span>
                 <ArrowUpRight
-                  size={15}
+                  size={16}
                   className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
               </button>
-
-              <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-[#8E867C]">
-                <ShieldCheck size={13} className="text-[#B84A27]" />
-                <span>CLIENT-SIDE AES-256-GCM VAULT · ZERO PUBLIC LEAKS</span>
+              <p className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] text-white/50">
+                <ShieldCheck size={13} className="text-[#FB7185]" />
+                <span>PBKDF2 + AES-256-GCM CLIENT VAULT</span>
               </p>
             </div>
           </div>
 
-          <div className="mt-16 flex flex-col justify-between gap-3 border-t border-[#F3EFE7]/12 pt-6 font-mono text-[10px] tracking-[0.16em] text-[#8E867C] uppercase sm:flex-row">
+          <div className="relative z-10 mt-14 flex flex-col justify-between gap-2 border-t border-white/10 pt-6 font-mono text-[10.5px] text-white/45 sm:flex-row">
             <span>
-              © {new Date().getFullYear()} {profile.name.en} ({profile.name.zh}) · ALL RIGHTS RESERVED
+              © {new Date().getFullYear()} {profile.name.en} ({profile.name.zh}) · All Rights Reserved
             </span>
             <span>
-              UPDATED {updatedAt} · {profile.location[lang]}
+              Updated {updatedAt} · {profile.location[lang]}
             </span>
           </div>
         </div>
@@ -229,32 +226,32 @@ export function SecureFooter({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[130] flex items-center justify-center bg-[#100F0E]/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-black/65 p-4 backdrop-blur-md"
           onClick={() => setVaultOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md border border-[#171513]/20 bg-[#F3EFE7] p-7 text-[#171513] shadow-2xl"
+            className="w-full max-w-md rounded-3xl border border-[#09090B]/10 bg-white p-7 text-[#09090B] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#171513]/12 pb-4">
-              <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-[#B84A27] uppercase">
+            <div className="flex items-center justify-between border-b border-[#09090B]/8 pb-4">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[#E11D48] uppercase">
                 <Key size={15} />
                 <span>
-                  {lang === 'zh' ? 'AES-256 招聘加密保险库' : 'ENCRYPTED CONTACT VAULT'}
+                  {lang === 'zh' ? 'AES-256 加密联络保险库' : 'ENCRYPTED CONTACT VAULT'}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setVaultOpen(false)}
-                className="p-1 text-[#665E55] hover:text-[#171513]"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F5F6F8] text-[#646770] hover:bg-[#09090B] hover:text-white"
               >
-                <X size={16} />
+                <X size={15} />
               </button>
             </div>
 
             {!unlockedData ? (
-              <form onSubmit={handleUnlock} className="mt-6 space-y-4">
-                <p className="text-[13px] leading-relaxed text-[#4A433C]">
+              <form onSubmit={handleUnlock} className="mt-5 space-y-4">
+                <p className="text-[13px] leading-relaxed text-[#52555E]">
                   {privateVault.hint?.[lang] ||
                     (lang === 'zh'
                       ? '请输入向赵镜本人获取的面试或合作专属访问口令：'
@@ -266,22 +263,20 @@ export function SecureFooter({
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder={lang === 'zh' ? '输入专属访问码' : 'Enter passcode'}
-                  className="w-full border border-[#171513]/22 bg-[#FFFFFF] px-4 py-3 font-mono text-sm text-[#171513] focus:border-[#B84A27] focus:outline-none"
+                  className="w-full rounded-xl border border-[#09090B]/15 bg-[#F5F6F8] px-4 py-3 font-mono text-sm text-[#09090B] focus:border-[#09090B] focus:bg-white focus:outline-none"
                   autoFocus
                 />
 
-                {error && (
-                  <p className="font-mono text-[11px] text-[#B84A27]">{error}</p>
-                )}
+                {error && <p className="text-xs font-medium text-[#E11D48]">{error}</p>}
 
                 <button
                   type="submit"
                   disabled={unlocking || !passcode.trim()}
-                  className="w-full bg-[#171513] py-3 font-mono text-[11px] tracking-[0.2em] text-[#F3EFE7] uppercase transition-colors hover:bg-[#B84A27] disabled:opacity-40"
+                  className="w-full rounded-full bg-[#09090B] py-3.5 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-[#E11D48] disabled:opacity-40"
                 >
                   {unlocking
                     ? lang === 'zh'
-                      ? '正在解密...'
+                      ? '正在本地解密...'
                       : 'DECRYPTING...'
                     : lang === 'zh'
                       ? '客户端解密查看'
@@ -289,8 +284,8 @@ export function SecureFooter({
                 </button>
               </form>
             ) : (
-              <div className="mt-6 space-y-3">
-                <p className="font-mono text-[10px] tracking-[0.18em] text-[#B84A27] uppercase">
+              <div className="mt-5 space-y-3">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#E11D48] uppercase">
                   {lang === 'zh' ? '解密成功 · 仅限本次沟通使用' : 'VAULT UNLOCKED'}
                 </p>
 
@@ -303,23 +298,23 @@ export function SecureFooter({
                   .map((field) => (
                     <div
                       key={field.key}
-                      className="flex items-center justify-between border border-[#171513]/14 bg-[#FFFFFF] px-4 py-2.5"
+                      className="flex items-center justify-between rounded-2xl border border-[#09090B]/8 bg-[#F5F6F8] px-4 py-2.5"
                     >
                       <div>
-                        <p className="font-mono text-[9px] tracking-[0.16em] text-[#665E55] uppercase">
+                        <p className="font-mono text-[9px] tracking-[0.14em] text-[#646770] uppercase">
                           {field.label}
                         </p>
-                        <p className="mt-0.5 font-mono text-xs text-[#171513]">
+                        <p className="mt-0.5 font-mono text-xs font-medium text-[#09090B]">
                           {field.val}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => copyField(field.key, field.val)}
-                        className="p-1.5 text-[#665E55] hover:text-[#B84A27]"
+                        className="p-1.5 text-[#646770] hover:text-[#E11D48]"
                       >
                         {copiedKey === field.key ? (
-                          <Check size={14} className="text-[#B84A27]" />
+                          <Check size={14} className="text-[#E11D48]" />
                         ) : (
                           <Copy size={14} />
                         )}
@@ -332,7 +327,7 @@ export function SecureFooter({
                     href={unlockedData.resumeUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 flex w-full items-center justify-center gap-2 bg-[#171513] py-3 font-mono text-[11px] tracking-[0.18em] text-[#F3EFE7] uppercase hover:bg-[#B84A27]"
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#09090B] py-3 text-xs font-semibold text-white hover:bg-[#E11D48]"
                   >
                     <span>{lang === 'zh' ? '下载完整版简历' : 'Download Full CV'}</span>
                     <ArrowUpRight size={14} />
@@ -340,7 +335,7 @@ export function SecureFooter({
                 )}
 
                 {unlockedData.note && (
-                  <p className="pt-2 text-[12px] text-[#5C544B]">{unlockedData.note}</p>
+                  <p className="pt-1 text-xs text-[#646770]">{unlockedData.note}</p>
                 )}
               </div>
             )}

@@ -6,91 +6,72 @@ interface TrajectoryListProps {
 }
 
 /**
- * 十六年履历编年史（Chronicle Ledger）：
- * - 严格保持全宽纯排版列表，左侧零配图
- * - 瑞士 1px 细线表格秩序，清晰展示时间段、地点、组织角色与量化贡献
+ * 极净纯白十六年演进轨迹（纯全宽列表，左侧零配图，现代简洁高质感）
  */
 export function TrajectoryList({ experiences, lang }: TrajectoryListProps) {
   return (
-    <section
-      id="chronicle"
-      className="w-full border-b border-[#171513]/14 bg-[#EAE3D5]/55 py-20 sm:py-28"
-    >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* 区块眉题 */}
-        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-[#171513]/18 pb-7 md:flex-row md:items-end">
+    <section id="chronicle" className="w-full bg-[#FAFAFB] py-20 sm:py-28">
+      <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+        <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B84A27] uppercase">
-              {lang === 'zh' ? 'ROOM 03 · 16-YEAR CHRONICLE' : 'ROOM 03 · 16-YEAR CHRONICLE'}
+            <p className="font-mono text-[11px] font-medium tracking-[0.2em] text-[#E11D48] uppercase">
+              16-YEAR TRAJECTORY · 职业演进轨迹
             </p>
-            <h2 className="mt-3 font-editorial text-4xl font-normal tracking-tight text-[#171513] sm:text-5xl">
-              {lang === 'zh' ? '十六年职业履历编年' : 'Sixteen-Year Chronicle'}
+            <h2 className="mt-3 font-display text-4xl font-bold tracking-[-0.03em] text-[#09090B] sm:text-5xl">
+              {lang === 'zh' ? '十六年设计管理与影像实战' : '16-Year Career Trajectory'}
             </h2>
           </div>
-          <p className="max-w-md text-[13.5px] leading-relaxed text-[#5C544B]">
+          <p className="max-w-md text-[14px] leading-relaxed text-[#646770]">
             {lang === 'zh'
-              ? '从智联招聘、58 集团 8 年设计团队治理，到独立统筹 AI 产品矩阵与全国 30 家连锁水晶品牌商业影像全案。'
-              : 'From Zhaopin and 8 years managing 10+ designers at 58 Group to leading AI wellness apps and 30-store commercial photography.'}
+              ? '从智联招聘、58 集团 8 年设计经理带队治理，到独立统筹 AI 心理矩阵与全国 30 家连锁水晶门店商业摄影全案。'
+              : 'From Zhaopin and 8 years managing 10+ designers at 58 Group to AI wellness apps and 30-store commercial photography.'}
           </p>
         </div>
 
-        {/* 纯全宽细线履历表（无左侧配图） */}
-        <div className="divide-y divide-[#171513]/14 border-b border-[#171513]/14">
-          {experiences.map((exp, idx) => (
+        <div className="space-y-4">
+          {experiences.map((exp) => (
             <article
               key={exp.id}
-              className="group grid grid-cols-1 gap-6 py-9 transition-colors hover:bg-[#F3EFE7]/75 sm:px-4 md:grid-cols-12 md:gap-8 lg:py-11"
+              className="group rounded-[26px] border border-[#09090B]/8 bg-white p-6 transition-all duration-300 hover:border-[#09090B]/20 hover:shadow-lg hover:shadow-black/4 sm:p-8 lg:p-10"
             >
-              {/* 左栏：等宽时间段与坐标（不换行） */}
-              <div className="md:col-span-3">
-                <div className="flex items-baseline gap-3">
-                  <span className="font-editorial text-3xl italic text-[#B84A27]">
-                    {exp.yearMark}
-                  </span>
-                  <span className="font-mono text-[11px] tracking-[0.12em] whitespace-nowrap text-[#171513]">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
+                {/* 左列：时间段、坐标与标签（无配图） */}
+                <div className="md:col-span-3">
+                  <p className="font-mono text-xs font-semibold tracking-[0.08em] whitespace-nowrap text-[#09090B]">
                     {exp.period}
-                  </span>
+                  </p>
+                  <p className="mt-1.5 text-xs text-[#646770]">{exp.location[lang]}</p>
+                  {exp.badge && (
+                    <span className="mt-3.5 inline-block rounded-full bg-[#09090B] px-3 py-1 font-mono text-[10px] font-medium text-white">
+                      {exp.badge[lang]}
+                    </span>
+                  )}
                 </div>
-                <p className="mt-2 font-mono text-[10px] tracking-[0.14em] text-[#665E55] uppercase">
-                  {exp.location[lang]}
-                </p>
-                {exp.badge && (
-                  <span className="mt-3 inline-block border border-[#B84A27]/35 bg-[#B84A27]/8 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.1em] text-[#B84A27]">
-                    {exp.badge[lang]}
-                  </span>
-                )}
-              </div>
 
-              {/* 右栏：组织、职衔与核心业绩要点 */}
-              <div className="md:col-span-9">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-editorial text-2xl font-semibold tracking-tight text-[#171513] sm:text-3xl">
+                {/* 右列：组织、职衔与业绩要点 */}
+                <div className="md:col-span-9">
+                  <h3 className="font-display text-xl font-bold tracking-tight text-[#09090B] sm:text-2xl">
                     {exp.company[lang]}
                   </h3>
-                  <span className="font-mono text-[10px] tracking-[0.16em] text-[#665E55]">
-                    № 0{idx + 1}
-                  </span>
+                  <p className="mt-1 text-sm font-semibold text-[#E11D48]">
+                    {exp.role[lang]}
+                  </p>
+                  <p className="mt-3 text-[14px] leading-[1.8] text-[#52555E]">
+                    {exp.context[lang]}
+                  </p>
+
+                  <ul className="mt-5 space-y-2.5 border-t border-[#09090B]/8 pt-4">
+                    {exp.highlights.map((hl, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-3 text-[13.5px] leading-[1.8] text-[#272930]"
+                      >
+                        <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E11D48]" />
+                        <span>{hl[lang]}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-
-                <p className="mt-1.5 text-[15px] font-medium text-[#B84A27]">
-                  {exp.role[lang]}
-                </p>
-
-                <p className="mt-3 text-[14px] leading-[1.85] text-[#4A433C]">
-                  {exp.context[lang]}
-                </p>
-
-                <ul className="mt-5 space-y-2.5 border-t border-[#171513]/10 pt-4">
-                  {exp.highlights.map((hl, hIdx) => (
-                    <li
-                      key={hIdx}
-                      className="flex items-start gap-3 text-[13.5px] leading-[1.8] text-[#3B352F]"
-                    >
-                      <span className="mt-2.5 h-1 w-3 shrink-0 bg-[#B84A27]" />
-                      <span>{hl[lang]}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
             </article>
           ))}

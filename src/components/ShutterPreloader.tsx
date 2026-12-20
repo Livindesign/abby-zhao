@@ -5,17 +5,17 @@ interface ShutterPreloaderProps {
 }
 
 /**
- * 胶片暗房揭幕（0.62s 极速）：双帘水平对开露出画册首屏，绝不拖慢首屏进入
+ * 现代光学快门极速揭幕（0.58s）：纯白光圈缩放切入，零拖沓
  */
 export function ShutterPreloader({ onDone }: ShutterPreloaderProps) {
-  const [phase, setPhase] = useState<'visible' | 'opening' | 'gone'>('visible')
+  const [phase, setPhase] = useState<'in' | 'out' | 'gone'>('in')
 
   useEffect(() => {
-    const t1 = window.setTimeout(() => setPhase('opening'), 260)
+    const t1 = window.setTimeout(() => setPhase('out'), 240)
     const t2 = window.setTimeout(() => {
       setPhase('gone')
       onDone()
-    }, 680)
+    }, 600)
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
@@ -27,32 +27,15 @@ export function ShutterPreloader({ onDone }: ShutterPreloaderProps) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-[100] flex overflow-hidden"
+      className={`pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-[#09090B] transition-all duration-400 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+        phase === 'out' ? 'scale-105 opacity-0' : 'scale-100 opacity-100'
+      }`}
     >
-      {/* 左侧暗房帘幕 */}
-      <div
-        className={`h-full w-1/2 bg-[#100F0E] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
-          phase === 'opening' ? '-translate-x-full' : 'translate-x-0'
-        }`}
-      />
-      {/* 右侧暗房帘幕 */}
-      <div
-        className={`h-full w-1/2 bg-[#100F0E] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
-          phase === 'opening' ? 'translate-x-full' : 'translate-x-0'
-        }`}
-      />
-      {/* 中央光学刊头印记 */}
-      <div
-        className={`absolute inset-0 flex flex-col items-center justify-center text-[#F3EFE7] transition-opacity duration-300 ${
-          phase === 'opening' ? 'opacity-0' : 'opacity-100'
-        }`}
-      >
-        <p className="font-mono text-[10px] tracking-[0.34em] text-[#B84A27] uppercase">
-          ISSUE NO. 16 · HANGZHOU
-        </p>
-        <p className="mt-2 font-editorial text-3xl italic tracking-wide sm:text-4xl">
-          Abby Zhao
-        </p>
+      <div className="flex items-center gap-3 text-white">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#E11D48]" />
+        <span className="font-mono text-xs tracking-[0.34em] uppercase">
+          ABBY ZHAO · VISUAL STUDIO
+        </span>
       </div>
     </div>
   )

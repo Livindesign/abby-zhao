@@ -1,8 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource/cormorant-garamond/400.css";
-@import "@fontsource/cormorant-garamond/500.css";
-@import "@fontsource/cormorant-garamond/600.css";
-@import "@fontsource/cormorant-garamond/400-italic.css";
 @import "@fontsource/plus-jakarta-sans/400.css";
 @import "@fontsource/plus-jakarta-sans/500.css";
 @import "@fontsource/plus-jakarta-sans/600.css";
@@ -11,108 +7,69 @@
 @import "@fontsource/jetbrains-mono/500.css";
 
 @theme {
-  --font-editorial: "Cormorant Garamond", "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
   --font-display: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, sans-serif;
   --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-paper: #F3EFE7;
-  --color-paper-deep: #EAE3D5;
-  --color-darkroom: #100F0E;
-  --color-darkroom-elevated: #191715;
-  --color-ink: #171513;
-  --color-muted: #665E55;
-  --color-terracotta: #B84A27;
-  --color-hairline: rgba(23, 21, 19, 0.13);
+  --color-canvas: #FFFFFF;
+  --color-surface: #F5F6F8;
+  --color-ink: #09090B;
+  --color-muted: #646770;
+  --color-leica: #E11D48;
 }
 
 @layer base {
   html {
-    background-color: #F3EFE7;
-    color: #171513;
+    background-color: #FFFFFF;
+    color: #09090B;
     font-family: var(--font-sans);
     scroll-behavior: auto;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #F3EFE7;
-    color: #171513;
+    background-color: #FFFFFF;
+    color: #09090B;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* 温润宣纸美术馆纹理背景：极细暖光漫射，零科技感网格 */
-.editorial-paper-bg {
-  background-color: #F3EFE7;
+/* 极净冰川纯白空间画布：微弱顶光散射 + 极克制微点阵 */
+.spatial-white-bg {
+  background-color: #FFFFFF;
   background-image:
-    radial-gradient(72% 58% at 18% 12%, rgba(255, 252, 245, 0.92) 0%, rgba(243, 239, 231, 0) 100%),
-    radial-gradient(48% 48% at 88% 24%, rgba(184, 74, 39, 0.045) 0%, rgba(184, 74, 39, 0) 100%);
+    radial-gradient(62% 48% at 50% 0%, rgba(244, 245, 248, 0.95) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle at 1px 1px, rgba(9, 9, 11, 0.055) 1px, transparent 0);
+  background-size: 100% 100%, 34px 34px;
 }
 
-/* 摄影暗房展厅微质感：深暖炭墨 + 顶部柔和画廊聚光 */
-.darkroom-stage-bg {
-  background-color: #100F0E;
-  background-image:
-    radial-gradient(60% 42% at 50% 0%, rgba(234, 227, 213, 0.055) 0%, rgba(16, 15, 14, 0) 100%);
-}
-
-/* 暗房画廊聚焦聚光：悬停单张作品时，其余画作自然退暗 */
-@media (hover: hover) {
-  .gallery-spotlight-grid:hover .gallery-plate:not(:hover) {
-    opacity: 0.48;
-  }
-}
-
-.gallery-plate {
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* 编辑部精细分隔线 */
-.hairline-b {
-  border-bottom: 1px solid rgba(23, 21, 19, 0.14);
-}
-
-.hairline-t {
-  border-top: 1px solid rgba(23, 21, 19, 0.14);
-}
-
-.hairline-dark-b {
-  border-bottom: 1px solid rgba(243, 239, 231, 0.14);
-}
-
-/* 复古光学取景框四角标线 */
-.viewfinder-frame {
-  position: relative;
-}
-.viewfinder-frame::before,
-.viewfinder-frame::after {
-  content: "";
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-  z-index: 20;
-}
-.viewfinder-frame::before {
-  top: 14px;
-  left: 14px;
-  border-top: 1px solid rgba(243, 239, 231, 0.72);
-  border-left: 1px solid rgba(243, 239, 231, 0.72);
-}
-.viewfinder-frame::after {
-  bottom: 14px;
-  right: 14px;
-  border-bottom: 1px solid rgba(243, 239, 231, 0.72);
-  border-right: 1px solid rgba(243, 239, 231, 0.72);
-}
-
-/* 极细腻书脊投影 */
-.editorial-frame-shadow {
+/* 高级苹果/美术馆多层柔和立体投影 */
+.kinetic-card-shadow {
   box-shadow:
-    0 1px 2px rgba(23, 21, 19, 0.05),
-    0 24px 64px -28px rgba(23, 21, 19, 0.22);
+    0 2px 8px -2px rgba(9, 9, 11, 0.06),
+    0 24px 56px -18px rgba(9, 9, 11, 0.16);
+}
+
+.kinetic-float-shadow {
+  box-shadow:
+    0 4px 16px -4px rgba(9, 9, 11, 0.12),
+    0 32px 72px -20px rgba(9, 9, 11, 0.24);
+}
+
+.frosted-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 32px -12px rgba(9, 9, 11, 0.1);
+}
+
+.frosted-dark-pill {
+  background: rgba(9, 9, 11, 0.68);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
 }
 
 .no-scrollbar::-webkit-scrollbar {

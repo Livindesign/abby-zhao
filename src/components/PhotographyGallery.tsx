@@ -10,17 +10,17 @@ interface PhotographyGalleryProps {
 }
 
 const CATEGORIES: { id: 'all' | PhotoCategory; zh: string; en: string }[] = [
-  { id: 'all', zh: '全部底片', en: 'All Plates' },
+  { id: 'all', zh: '全部作品', en: 'All Works' },
   { id: 'jewelry', zh: '珠宝与水晶静物', en: 'Jewelry & Crystal' },
-  { id: 'portrait', zh: '人物 IP 肖像', en: 'Editorial Portraits' },
-  { id: 'event', zh: '活动空间纪实', en: 'Live & Spaces' },
+  { id: 'portrait', zh: '人物 IP 肖像', en: 'IP Portraits' },
+  { id: 'event', zh: '大型活动纪实', en: 'Live Events' },
   { id: 'editorial', zh: '品牌视觉定调', en: 'Art Direction' },
 ]
 
 /**
- * 摄影暗房展厅（Darkroom Exhibition · #100F0E）：
- * - 以深暖暗房黑幕衬托珠宝高光折射与人物肤色层次，与上下暖象牙白形成美术馆空间切换
- * - 左右两列错落排版 + 极轻 GPU y 视差（120 FPS 丝滑）+ Gallery Focus Spotlight 聚焦退暗
+ * 反向双轨视差摄影胶片流 + 纯白无框呼吸感分类画廊：
+ * - 上半段：随页面滚动两排大片反向平滑横移（纯 GPU xPercent，丝滑 120 FPS）
+ * - 下半段：支持分类筛选的极净纯白大圆角画廊网格，点击任一作品进入全屏高清灯箱
  */
 export function PhotographyGallery({
   photos,
@@ -28,79 +28,169 @@ export function PhotographyGallery({
   onOpenLightbox,
 }: PhotographyGalleryProps) {
   const [activeCat, setActiveCat] = useState<'all' | PhotoCategory>('all')
-  const sectionRef = useRef<HTMLElement>(null)
-  const rightColRef = useRef<HTMLDivElement>(null)
+  const railWrapRef = useRef<HTMLDivElement>(null)
+  const topRailRef = useRef<HTMLDivElement>(null)
+  const bottomRailRef = useRef<HTMLDivElement>(null)
 
   const filtered = useMemo(
     () => (activeCat === 'all' ? photos : photos.filter((p) => p.category === activeCat)),
     [photos, activeCat]
   )
 
-  const leftCol = useMemo(
-    () => filtered.map((item, idx) => ({ item, idx })).filter((_, i) => i % 2 === 0),
-    [filtered]
-  )
-  const rightCol = useMemo(
-    () => filtered.map((item, idx) => ({ item, idx })).filter((_, i) => i % 2 === 1),
-    [filtered]
+  const topRow = useMemo(() => photos.slice(0, 4), [photos])
+  const bottomRow = useMemo(
+    () => (photos.length > 4 ? photos.slice(4) : photos),
+    [photos]
   )
 
-  // 纯 GPU transform 轻度右列视差：无任何布局重排，保持 120 FPS
+  // 双向视差胶片轨道（纯 GPU transform，滚动体验极酷且丝滑）
   useEffect(() => {
     const mm = gsap.matchMedia()
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      if (!sectionRef.current || !rightColRef.current) return
-      gsap.fromTo(
-        rightColRef.current,
-        { y: 42 },
-        {
-          y: -28,
-          ease: 'none',
-          force3D: true,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        }
-      )
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      if (!railWrapRef.current) return
+      if (topRailRef.current) {
+        gsap.fromTo(
+          topRailRef.current,
+          { xPercent: 2 },
+          {
+            xPercent: -12,
+            ease: 'none',
+            force3D: true,
+            scrollTrigger: {
+              trigger: railWrapRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        )
+      }
+      if (bottomRailRef.current) {
+        gsap.fromTo(
+          bottomRailRef.current,
+          { xPercent: -12 },
+          {
+            xPercent: 2,
+            ease: 'none',
+            force3D: true,
+            scrollTrigger: {
+              trigger: railWrapRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        )
+      }
     })
     return () => mm.revert()
-  }, [activeCat, filtered.length])
+  }, [photos.length])
 
   return (
-    <section
-      id="darkroom"
-      ref={sectionRef}
-      className="darkroom-stage-bg relative w-full py-20 text-[#F3EFE7] sm:py-28 lg:py-32"
-    >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* 暗房展厅头部 */}
-        <div className="hairline-dark-b flex flex-col justify-between gap-8 pb-10 lg:flex-row lg:items-end">
+    <section id="kinetic-gallery" className="w-full bg-white py-20 sm:py-28">
+      {/* 标题头 */}
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <div className="flex items-center gap-2.5 font-mono text-[10px] tracking-[0.28em] text-[#B84A27] uppercase">
-              <Camera size={14} />
-              <span>
-                {lang === 'zh'
-                  ? 'ROOM 01 · DARKROOM EXHIBITION'
-                  : 'ROOM 01 · DARKROOM EXHIBITION'}
-              </span>
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#F5F6F8] px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-[#09090B] uppercase">
+              <Camera size={13} className="text-[#E11D48]" />
+              <span>KINETIC OPTICAL GALLERY</span>
             </div>
-            <h2 className="mt-4 font-editorial text-4xl font-normal tracking-tight text-[#F3EFE7] sm:text-5xl lg:text-6xl">
-              {lang === 'zh' ? '商业摄影与光影展厅' : 'Commercial Photography'}
-              <span className="ml-3 font-editorial text-3xl italic text-[#B84A27] sm:text-4xl">
-                ({String(filtered.length).padStart(2, '0')})
-              </span>
+            <h2 className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-[#09090B] sm:text-5xl lg:text-6xl">
+              {lang === 'zh' ? '商业摄影光影展厅' : 'Commercial Photography'}
             </h2>
-            <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-[#B6AEA4]">
-              {lang === 'zh'
-                ? '涵盖 30 家连锁水晶门店高反光珠宝静物、千人主理人自然光情绪肖像与大型活动即拍即传实录。点击任意底片进入暗房全屏高清灯箱。'
-                : 'Selected studio jewelry shoots across 30 stores, natural-light executive portraits, and live event coverages. Select any plate to inspect in the darkroom lightbox.'}
-            </p>
           </div>
+          <p className="max-w-md text-[14px] leading-relaxed text-[#646770]">
+            {lang === 'zh'
+              ? '10,000+ 件 30 家连锁水晶门店高反光珠宝商拍、1,000+ 人次主理人 IP 情绪肖像与 1,000+ 场大型活动即拍即传实录。'
+              : '10,000+ reflective jewelry studio shoots across 30 stores, 1,000+ executive IP portraits, and 1,000+ live event fast-turnaround sets.'}
+          </p>
+        </div>
+      </div>
 
-          {/* 暗房胶片分类条 */}
+      {/* 反向双轨滚动视差胶片流 */}
+      <div ref={railWrapRef} className="mt-12 space-y-5 overflow-hidden py-2">
+        {/* 上轨：向左流动 */}
+        <div
+          ref={topRailRef}
+          className="flex w-max gap-5 pl-6 will-change-transform sm:pl-12"
+        >
+          {topRow.map((item, idx) => (
+            <button
+              key={`top-${item.id}`}
+              type="button"
+              onClick={() => onOpenLightbox(photos, idx)}
+              data-cursor={lang === 'zh' ? '放大' : 'ZOOM'}
+              className="kinetic-card-shadow group relative h-[260px] w-[360px] shrink-0 overflow-hidden rounded-[24px] bg-[#09090B] text-left sm:h-[320px] sm:w-[460px]"
+            >
+              <img
+                src={item.image}
+                alt={item.title[lang]}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-106"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 transition-opacity group-hover:opacity-95" />
+              <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-3 text-white">
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-[10px] tracking-[0.12em] text-white/75">
+                    {item.exif}
+                  </p>
+                  <p className="mt-0.5 truncate font-display text-base font-semibold">
+                    {item.title[lang]}
+                  </p>
+                </div>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition-colors group-hover:bg-[#E11D48]">
+                  <ArrowsOutSimple size={14} />
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* 下轨：向右流动 */}
+        <div
+          ref={bottomRailRef}
+          className="flex w-max gap-5 pl-6 will-change-transform sm:pl-12"
+        >
+          {bottomRow.map((item) => {
+            const globalIdx = photos.findIndex((p) => p.id === item.id)
+            return (
+              <button
+                key={`bot-${item.id}`}
+                type="button"
+                onClick={() => onOpenLightbox(photos, globalIdx >= 0 ? globalIdx : 0)}
+                data-cursor={lang === 'zh' ? '放大' : 'ZOOM'}
+                className="kinetic-card-shadow group relative h-[260px] w-[360px] shrink-0 overflow-hidden rounded-[24px] bg-[#09090B] text-left sm:h-[320px] sm:w-[460px]"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title[lang]}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-106"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 transition-opacity group-hover:opacity-95" />
+                <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-3 text-white">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-[10px] tracking-[0.12em] text-white/75">
+                      {item.exif}
+                    </p>
+                    <p className="mt-0.5 truncate font-display text-base font-semibold">
+                      {item.title[lang]}
+                    </p>
+                  </div>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition-colors group-hover:bg-[#E11D48]">
+                    <ArrowsOutSimple size={14} />
+                  </span>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* 按分类逐张审片画廊 */}
+      <div className="mx-auto mt-16 max-w-[1400px] px-5 sm:mt-20 sm:px-8 lg:px-12">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#09090B]/8 pb-6">
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => {
               const active = activeCat === cat.id
@@ -109,10 +199,10 @@ export function PhotographyGallery({
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveCat(cat.id)}
-                  className={`border px-3.5 py-2 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors ${
+                  className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
                     active
-                      ? 'border-[#B84A27] bg-[#B84A27] text-[#F3EFE7]'
-                      : 'border-[#F3EFE7]/16 bg-transparent text-[#B6AEA4] hover:border-[#F3EFE7]/45 hover:text-[#F3EFE7]'
+                      ? 'bg-[#09090B] text-white shadow-md shadow-black/10'
+                      : 'bg-[#F5F6F8] text-[#646770] hover:bg-[#EAECEF] hover:text-[#09090B]'
                   }`}
                 >
                   {lang === 'zh' ? cat.zh : cat.en}
@@ -120,98 +210,45 @@ export function PhotographyGallery({
               )
             })}
           </div>
+          <span className="font-mono text-[11px] text-[#646770]">
+            {String(filtered.length).padStart(2, '0')} PLATES · CLICK TO INSPECT
+          </span>
         </div>
 
-        {/* 非对称错落双列画廊（带聚光聚焦效果） */}
-        <div className="gallery-spotlight-grid mt-14 grid grid-cols-1 gap-x-10 gap-y-16 lg:grid-cols-12 lg:gap-x-14">
-          {/* 左列：7 栏宽幅策展流 */}
-          <div className="space-y-16 lg:col-span-7 lg:space-y-24">
-            {leftCol.map(({ item, idx }) => (
-              <PhotoPlateCard
-                key={item.id}
-                item={item}
-                plateNumber={idx + 1}
-                lang={lang}
-                onClick={() => onOpenLightbox(filtered, idx)}
-              />
-            ))}
-          </div>
-
-          {/* 右列：5 栏错落视差流（顶部下沉制造美术馆节奏） */}
-          <div
-            ref={rightColRef}
-            className="space-y-16 lg:col-span-5 lg:mt-20 lg:space-y-24"
-          >
-            {rightCol.map(({ item, idx }) => (
-              <PhotoPlateCard
-                key={item.id}
-                item={item}
-                plateNumber={idx + 1}
-                lang={lang}
-                onClick={() => onOpenLightbox(filtered, idx)}
-              />
-            ))}
-          </div>
+        <div className="mt-8 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+          {filtered.map((item, idx) => (
+            <figure
+              key={item.id}
+              onClick={() => onOpenLightbox(filtered, idx)}
+              data-cursor={lang === 'zh' ? '审阅' : 'VIEW'}
+              className="group cursor-pointer"
+            >
+              <div className="kinetic-card-shadow relative aspect-[4/5] w-full overflow-hidden rounded-[22px] bg-[#F5F6F8]">
+                <img
+                  src={item.image}
+                  alt={item.title[lang]}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-106"
+                />
+                <span className="frosted-dark-pill absolute top-3.5 left-3.5 rounded-full px-2.5 py-1 font-mono text-[9px] tracking-[0.12em] text-white uppercase">
+                  {item.year}
+                </span>
+              </div>
+              <figcaption className="mt-3.5 px-1">
+                <p className="font-mono text-[10px] tracking-[0.08em] text-[#E11D48]">
+                  {item.client[lang]}
+                </p>
+                <h3 className="mt-1 line-clamp-1 font-display text-[15px] font-bold text-[#09090B] transition-colors group-hover:text-[#E11D48]">
+                  {item.title[lang]}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[#646770]">
+                  {item.caption[lang]}
+                </p>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </div>
     </section>
-  )
-}
-
-interface PhotoPlateCardProps {
-  item: PhotoWorkItem
-  plateNumber: number
-  lang: Lang
-  onClick: () => void
-}
-
-function PhotoPlateCard({ item, plateNumber, lang, onClick }: PhotoPlateCardProps) {
-  const aspectClass =
-    item.aspect === 'portrait' ? 'aspect-[3/4]' : 'aspect-[16/11]'
-
-  return (
-    <figure
-      onClick={onClick}
-      data-cursor={lang === 'zh' ? '放大审阅' : 'EXPAND'}
-      className="gallery-plate group cursor-pointer"
-    >
-      {/* 顶部底片编号栏 */}
-      <div className="mb-3 flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.2em] text-[#8E867C] uppercase">
-        <span className="shrink-0 whitespace-nowrap">
-          PLATE {String(plateNumber).padStart(2, '0')} · {item.year}
-        </span>
-        <span className="min-w-0 truncate text-right">{item.exif}</span>
-      </div>
-
-      {/* 摄影画面容器 */}
-      <div
-        className={`relative w-full overflow-hidden bg-[#191715] ${aspectClass}`}
-      >
-        <img
-          src={item.image}
-          alt={item.title[lang]}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
-        />
-        <div className="pointer-events-none absolute top-4 right-4 flex h-9 w-9 items-center justify-center bg-[#100F0E]/70 text-[#F3EFE7] opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
-          <ArrowsOutSimple size={16} />
-        </div>
-      </div>
-
-      {/* 底部美术馆展签 */}
-      <figcaption className="mt-4 flex flex-col justify-between gap-2 border-t border-[#F3EFE7]/12 pt-4 sm:flex-row sm:items-baseline">
-        <div>
-          <h3 className="font-editorial text-2xl font-normal tracking-wide text-[#F3EFE7] transition-colors group-hover:text-[#E6B89C]">
-            {item.title[lang]}
-          </h3>
-          <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-[#A39B91]">
-            {item.caption[lang]}
-          </p>
-        </div>
-        <span className="shrink-0 font-mono text-[10px] tracking-[0.16em] text-[#B84A27] uppercase">
-          {item.client[lang]}
-        </span>
-      </figcaption>
-    </figure>
   )
 }

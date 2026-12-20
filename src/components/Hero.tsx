@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, Aperture, Crosshair } from '@phosphor-icons/react'
+import { useEffect, useRef } from 'react'
+import { gsap } from 'gsap'
+import { Aperture, ArrowDownRight, ArrowUpRight, Sparkle } from '@phosphor-icons/react'
 import type { Lang, MetricItem, PhotoWorkItem, ProfileData, ViewTrack } from '../types/portfolio'
 
 interface HeroProps {
@@ -14,9 +15,9 @@ interface HeroProps {
 }
 
 /**
- * 12 栏非对称时尚画册封面（Editorial Cover + Optical Viewfinder Stage）：
- * - 彻底摒弃居中 3D 几何体，以大幅商业摄影视觉与瑞士高反差衬线排版直击视觉总监与摄影师定位
- * - 右侧为交互式光学取景展台，支持 3 幅核心代表作（高定暗房水晶 / 艺术总监人像 / 品牌沙龙空间）即时切换与放大审阅
+ * 极净纯白 3D 空间悬浮视差摄影首屏（Spatial Floating Photo Field + Aperture Scroll Expand）：
+ * - 四周立体悬浮 4 张不同景深的商业摄影大片，跟随鼠标平滑 3D 视差漂移（视口外自动暂停 rAF，120 FPS）
+ * - 中央超现代无衬线视觉排版 + 紧接其下的全宽镜头绽放宽幕舞台（随滚动由 scale 0.90 绽放至 1.0）
  */
 export function Hero({
   profile,
@@ -28,28 +29,127 @@ export function Hero({
   onOpenPhoto,
   ready,
 }: HeroProps) {
-  const [plateIdx, setPlateIdx] = useState(0)
+  const stageRef = useRef<HTMLElement>(null)
+  const floatRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const expandFrameRef = useRef<HTMLDivElement>(null)
 
-  // 从作品集中挑选 3 张最具张力的封面轮展大片
-  const featuredIndices = [0, 1, 2].filter((idx) => idx < photos.length)
-  const activePhotoIndex = featuredIndices[plateIdx] ?? 0
-  const activePhoto = photos[activePhotoIndex]
+  // 4 张四周空间悬浮作品 + 1 张底部宽幕绽放主视觉
+  const floatSpecs = [
+    {
+      photoIdx: 0, // 暗房琥珀水晶
+      depth: 26,
+      rot: -3.5,
+      posClass: 'top-24 left-[3%] xl:left-[5%] w-[195px] xl:w-[235px] aspect-[3/4]',
+      scrollDir: { x: -85, y: -55 },
+    },
+    {
+      photoIdx: 1, // 画廊创意总监肖像
+      depth: 20,
+      rot: 3,
+      posClass: 'top-28 right-[3%] xl:right-[5%] w-[225px] xl:w-[265px] aspect-[4/3]',
+      scrollDir: { x: 95, y: -45 },
+    },
+    {
+      photoIdx: 5, // 全国品牌沙龙空间纪实（与右上角人像错开，4 张悬浮图涵盖全赛道）
+      depth: 30,
+      rot: 2.5,
+      posClass: 'top-[470px] left-[5%] xl:left-[8%] w-[198px] xl:w-[228px] aspect-[4/3]',
+      scrollDir: { x: -110, y: 40 },
+    },
+    {
+      photoIdx: 4, // 水晶球银饰微距
+      depth: 24,
+      rot: -2.5,
+      posClass: 'top-[430px] right-[5%] xl:right-[8%] w-[182px] xl:w-[212px] aspect-[4/5]',
+      scrollDir: { x: 105, y: 50 },
+    },
+  ]
 
-  // 切换赛道时自动切换最贴合的首屏封面大片
+  const heroWideIdx = track === 'design' ? 6 : 2
+  const heroWidePhoto = photos[heroWideIdx] || photos[0]
+
+  // 桌面端轻量 3D 鼠标景深漂移（视口不可见时自动停帧，保证滚动全程 120 FPS）
   useEffect(() => {
-    if (track === 'photo') setPlateIdx(0)
-    else if (track === 'design') setPlateIdx(featuredIndices.length > 1 ? 1 : 0)
-    else setPlateIdx(0)
-  }, [track, featuredIndices.length])
+    if (!window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches) return
+    const stage = stageRef.current
+    if (!stage) return
 
-  // 轻柔 6.5 秒自动轮换封面大片（无重度 WebGL，零卡顿）
+    let targetX = 0
+    let targetY = 0
+    let currX = 0
+    let currY = 0
+    let visible = true
+    let rafId = 0
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting
+        if (visible && !rafId) rafId = window.requestAnimationFrame(loop)
+      },
+      { threshold: 0.02 }
+    )
+    observer.observe(stage)
+
+    const onMove = (e: MouseEvent) => {
+      targetX = (e.clientX / window.innerWidth - 0.5) * 2
+      targetY = (e.clientY / window.innerHeight - 0.5) * 2
+    }
+
+    const loop = () => {
+      if (!visible) {
+        rafId = 0
+        return
+      }
+      currX += (targetX - currX) * 0.08
+      currY += (targetY - currY) * 0.08
+      floatRefs.current.forEach((el, idx) => {
+        if (!el) return
+        const spec = floatSpecs[idx]
+        if (!spec) return
+        const tx = currX * spec.depth
+        const ty = currY * spec.depth * 0.7
+        const ry = currX * 5
+        const rx = -currY * 4
+        el.style.transform = `perspective(900px) translate3d(${tx}px, ${ty}px, 0) rotate(${spec.rot}deg) rotateX(${rx}deg) rotateY(${ry}deg)`
+      })
+      rafId = window.requestAnimationFrame(loop)
+    }
+
+    window.addEventListener('mousemove', onMove, { passive: true })
+    rafId = window.requestAnimationFrame(loop)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('mousemove', onMove)
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
+  }, [])
+
+  // GSAP 纯 GPU 滚动绽放动效：底部宽幕画幅平滑放大铺满
   useEffect(() => {
-    if (featuredIndices.length <= 1) return
-    const timer = window.setInterval(() => {
-      setPlateIdx((prev) => (prev + 1) % featuredIndices.length)
-    }, 6500)
-    return () => window.clearInterval(timer)
-  }, [featuredIndices.length])
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      if (expandFrameRef.current) {
+        gsap.fromTo(
+          expandFrameRef.current,
+          { scale: 0.9, borderRadius: '36px' },
+          {
+            scale: 1,
+            borderRadius: '24px',
+            ease: 'none',
+            force3D: true,
+            scrollTrigger: {
+              trigger: expandFrameRef.current,
+              start: 'top 92%',
+              end: 'top 24%',
+              scrub: true,
+            },
+          }
+        )
+      }
+    })
+    return () => mm.revert()
+  }, [])
 
   const roleText =
     track === 'design'
@@ -75,237 +175,214 @@ export function Hero({
         : profile.heroSubtextAll[lang]
 
   const tracks: { id: ViewTrack; zh: string; en: string }[] = [
-    { id: 'all', zh: '双栖全览', en: 'Full Monograph' },
-    { id: 'photo', zh: '商业摄影', en: 'Photography' },
-    { id: 'design', zh: '设计管理', en: 'Design Lead' },
+    { id: 'all', zh: '双栖全览', en: 'All' },
+    { id: 'photo', zh: '商业摄影', en: 'Photo' },
+    { id: 'design', zh: '设计管理', en: 'Design' },
   ]
 
   return (
-    <section className="editorial-paper-bg relative w-full border-b border-[#171513]/14">
-      <div className="mx-auto max-w-[1440px] px-5 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16 lg:px-12 lg:pt-14 lg:pb-20">
-        {/* 顶栏微注脚：版期、坐标与状态 */}
+    <section
+      ref={stageRef}
+      className="spatial-white-bg relative w-full overflow-x-clip pt-28 pb-16 sm:pt-32 sm:pb-24"
+    >
+      {/* 四周 3D 空间悬浮摄影卡片（仅桌面端展示，零遮挡中央排版） */}
+      <div className="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1540px] lg:block">
+        {floatSpecs.map((spec, idx) => {
+          const item = photos[spec.photoIdx]
+          if (!item) return null
+          return (
+            <button
+              key={item.id}
+              ref={(el) => {
+                floatRefs.current[idx] = el
+              }}
+              type="button"
+              onClick={() => onOpenPhoto(spec.photoIdx)}
+              data-cursor={lang === 'zh' ? '看原片' : 'VIEW'}
+              style={{ transform: `rotate(${spec.rot}deg)` }}
+              className={`kinetic-float-shadow pointer-events-auto group absolute overflow-hidden rounded-[22px] border-4 border-white bg-[#09090B] transition-opacity duration-700 will-change-transform ${spec.posClass} ${
+                ready ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <img
+                src={item.image}
+                alt={item.title[lang]}
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
+              />
+              <div className="frosted-dark-pill absolute right-2.5 bottom-2.5 left-2.5 flex items-center justify-between rounded-full px-3 py-1 text-[9px] font-mono text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                <span className="truncate">{item.title[lang]}</span>
+                <span className="ml-2 shrink-0 text-[#FB7185]">0{idx + 1}</span>
+              </div>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* 中央高张力现代无衬线视觉核 */}
+      <div className="relative z-10 mx-auto max-w-[820px] px-5 pt-6 text-center sm:px-8 sm:pt-12 lg:pt-16">
+        {/* 移动端赛道切换 */}
+        <div className="mb-6 flex justify-center md:hidden">
+          <div className="inline-flex rounded-full border border-[#09090B]/10 bg-[#F5F6F8] p-1">
+            {tracks.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onChangeTrack(item.id)}
+                className={`rounded-full px-3.5 py-1 text-[11px] font-semibold transition-all ${
+                  track === item.id
+                    ? 'bg-[#09090B] text-white'
+                    : 'text-[#646770]'
+                }`}
+              >
+                {lang === 'zh' ? item.zh : item.en}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 光学身份胶囊 */}
         <div
-          className={`mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#171513]/12 pb-3 font-mono text-[10px] tracking-[0.2em] text-[#665E55] uppercase transition-opacity duration-700 ${
-            ready ? 'opacity-100' : 'opacity-0'
+          className={`inline-flex items-center gap-2.5 rounded-full border border-[#09090B]/10 bg-white/90 px-4 py-1.5 shadow-sm backdrop-blur-md transition-all duration-700 ${
+            ready ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
           }`}
         >
-          <span>
-            {lang === 'zh'
-              ? 'MONOGRAPH VOL. 16 · 设计管理 × 商业影像'
-              : 'MONOGRAPH VOL. 16 · DESIGN LEADERSHIP × PHOTOGRAPHY'}
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E11D48] opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E11D48]" />
           </span>
-          <span className="flex items-center gap-2 text-[#171513]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#B84A27]" />
-            {profile.location[lang]}
+          <span className="font-mono text-[11px] font-medium tracking-[0.06em] text-[#09090B]">
+            {roleText}
           </span>
         </div>
 
-        {/* 12 栏非对称杂志封面主体 */}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
-          {/* 左侧 5 栏：高反差衬线刊名、定位、双赛道切换与瑞士细线指标 */}
-          <div className="flex flex-col justify-between lg:col-span-5">
-            <div>
-              {/* 移动端可见的双赛道切换条 */}
-              <div className="mb-6 flex flex-wrap items-center gap-2 md:hidden">
-                {tracks.map((item) => {
-                  const active = track === item.id
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onChangeTrack(item.id)}
-                      className={`border px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors ${
-                        active
-                          ? 'border-[#171513] bg-[#171513] text-[#F3EFE7]'
-                          : 'border-[#171513]/18 text-[#665E55]'
-                      }`}
-                    >
-                      {lang === 'zh' ? item.zh : item.en}
-                    </button>
-                  )
-                })}
-              </div>
+        {/* 超现代锐利无衬线巨型标题 */}
+        <h1
+          className={`mt-7 font-display font-bold tracking-[-0.04em] text-[#09090B] transition-all duration-700 ${
+            lang === 'zh'
+              ? 'text-[clamp(2.6rem,5.4vw,4.9rem)] leading-[1.08]'
+              : 'text-[clamp(2.8rem,5.8vw,5.4rem)] leading-[0.98]'
+          } ${ready ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'}`}
+        >
+          <span className="block">{headline1}</span>
+          <span className="block bg-gradient-to-r from-[#09090B] via-[#3F434D] to-[#717580] bg-clip-text text-transparent">
+            {headline2}
+          </span>
+        </h1>
 
-              <p className="font-mono text-[11px] tracking-[0.18em] text-[#B84A27] uppercase">
-                {roleText}
-              </p>
+        <p
+          className={`mx-auto mt-6 max-w-xl text-[15px] leading-[1.85] text-[#52555E] transition-all duration-400 sm:text-base ${
+            ready ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+          }`}
+        >
+          {subtext}
+        </p>
 
-              <h1
-                className={`mt-5 font-editorial font-medium leading-[1.12] tracking-[-0.02em] text-[#171513] transition-all duration-700 ${
-                  lang === 'zh'
-                    ? 'text-[clamp(2.35rem,3.6vw,3.75rem)]'
-                    : 'text-[clamp(2.65rem,4.5vw,4.55rem)] leading-[1.03]'
-                } ${ready ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
-              >
-                <span className="block sm:whitespace-nowrap">{headline1}</span>
-                <span className="block italic text-[#B84A27] sm:whitespace-nowrap">
-                  {headline2}
-                </span>
-              </h1>
+        {/* 主行动胶囊组 */}
+        <div
+          className={`mt-9 flex flex-wrap items-center justify-center gap-3.5 transition-all duration-400 ${
+            ready ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+          }`}
+        >
+          <a
+            href={track === 'design' ? '#design-stack' : '#kinetic-gallery'}
+            className="group inline-flex items-center gap-2.5 rounded-full bg-[#09090B] px-7 py-3.5 text-[13px] font-semibold text-white shadow-xl shadow-black/15 transition-all hover:scale-[1.03] hover:bg-[#E11D48]"
+          >
+            <span>
+              {track === 'design'
+                ? lang === 'zh'
+                  ? '浏览设计管理全案'
+                  : 'Explore Design Leadership'
+                : lang === 'zh'
+                  ? '进入商业摄影画廊'
+                  : 'Explore Photo Gallery'}
+            </span>
+            <ArrowDownRight
+              size={16}
+              className="transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+            />
+          </a>
 
-              <p className="mt-6 max-w-md text-[15px] leading-[1.85] text-[#4A433C]">
-                {subtext}
-              </p>
+          <a
+            href={track === 'design' ? '#chronicle' : '#design-stack'}
+            className="inline-flex items-center gap-2 rounded-full border border-[#09090B]/14 bg-white px-6 py-3.5 text-[13px] font-semibold text-[#09090B] shadow-sm transition-all hover:border-[#09090B] hover:bg-[#F5F6F8]"
+          >
+            <span>
+              {track === 'design'
+                ? lang === 'zh'
+                  ? '十六年演进轨迹'
+                  : '16-Yr Trajectory'
+                : lang === 'zh'
+                  ? '设计管理代表作'
+                  : 'Design Leadership'}
+            </span>
+            <ArrowUpRight size={15} />
+          </a>
+        </div>
 
-              {/* 双行动按钮：锐利建筑矩形按钮（零圆角胶囊） */}
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <a
-                  href={track === 'design' ? '#dossier' : '#darkroom'}
-                  className="group inline-flex items-center gap-3 bg-[#171513] px-6 py-3.5 font-mono text-[11px] tracking-[0.18em] text-[#F3EFE7] uppercase transition-colors hover:bg-[#B84A27]"
-                >
-                  <span>
-                    {track === 'design'
-                      ? lang === 'zh'
-                        ? '查阅设计管理卷宗'
-                        : 'Read Design Dossier'
-                      : lang === 'zh'
-                        ? '步入暗房影像展厅'
-                        : 'Enter Darkroom Gallery'}
-                  </span>
-                  <ArrowDownRight
-                    size={15}
-                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
-                  />
-                </a>
-
-                <a
-                  href={track === 'design' ? '#chronicle' : '#dossier'}
-                  className="inline-flex items-center gap-2 border border-[#171513]/22 px-5 py-3.5 font-mono text-[11px] tracking-[0.18em] text-[#171513] uppercase transition-colors hover:border-[#171513] hover:bg-[#EAE3D5]"
-                >
-                  <span>
-                    {track === 'design'
-                      ? lang === 'zh'
-                        ? '十六年履历年表'
-                        : '16-Yr Chronicle'
-                      : lang === 'zh'
-                        ? '设计管理档案'
-                        : 'Design Dossier'}
-                  </span>
-                  <ArrowUpRight size={14} />
-                </a>
-              </div>
-            </div>
-
-            {/* 左下角：瑞士 1px 细线量化凭证网格（纯排版无卡片边框） */}
-            <div className="mt-12 grid grid-cols-2 border-t border-[#171513]/15 pt-5">
-              {metrics.slice(0, 4).map((m, idx) => (
-                <div
-                  key={m.id}
-                  className={`py-3 ${idx % 2 === 0 ? 'pr-4' : 'border-l border-[#171513]/12 pl-4'} ${
-                    idx >= 2 ? 'border-t border-[#171513]/12' : ''
-                  }`}
-                >
-                  <p className="font-editorial text-2xl font-semibold tracking-tight text-[#171513] sm:text-[28px]">
-                    {m.value}
-                  </p>
-                  <p className="mt-1 text-[11px] leading-snug text-[#665E55]">
-                    {m.label[lang]}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 右侧 7 栏：全出血光学取景器摄影舞台 */}
-          <div className="flex flex-col justify-between lg:col-span-7">
+        {/* 精炼 4 维核心数据悬浮胶囊条 */}
+        <div className="mx-auto mt-12 grid max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {metrics.slice(0, 4).map((m) => (
             <div
-              onClick={() => activePhoto && onOpenPhoto(activePhotoIndex)}
-              data-cursor={lang === 'zh' ? '审阅原片' : 'INSPECT'}
-              className="viewfinder-frame editorial-frame-shadow group relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-[#100F0E] sm:aspect-[16/11] lg:min-h-[540px] lg:flex-1"
+              key={m.id}
+              className="rounded-2xl border border-[#09090B]/8 bg-white/90 px-3.5 py-3.5 text-center shadow-sm backdrop-blur-md"
             >
-              {/* 多图交叉溶解层 */}
-              {featuredIndices.map((photoIdx, i) => {
-                const item = photos[photoIdx]
-                if (!item) return null
-                const isActive = i === plateIdx
-                return (
-                  <img
-                    key={item.id}
-                    src={item.image}
-                    alt={item.title[lang]}
-                    className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isActive
-                        ? 'scale-100 opacity-100 group-hover:scale-[1.03]'
-                        : 'pointer-events-none scale-[1.04] opacity-0'
-                    }`}
-                  />
-                )
-              })}
-
-              {/* 暗部渐变底衬保证光学参数绝对可读 */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#100F0E]/85 via-[#100F0E]/30 to-transparent" />
-
-              {/* 顶部光学取景器标尺信息 */}
-              <div className="pointer-events-none absolute top-5 right-6 left-6 z-10 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-[#F3EFE7]/85 uppercase">
-                <span className="inline-flex items-center gap-2 bg-[#100F0E]/55 px-2.5 py-1 backdrop-blur-sm">
-                  <Aperture size={12} className="text-[#B84A27]" />
-                  PLATE 0{plateIdx + 1} / 0{featuredIndices.length}
-                </span>
-                <span className="hidden bg-[#100F0E]/55 px-2.5 py-1 backdrop-blur-sm sm:inline-flex sm:items-center sm:gap-1.5">
-                  <Crosshair size={12} />
-                  {activePhoto?.exif || '100mm Macro · f/8'}
-                </span>
-              </div>
-
-              {/* 底部作品图注 */}
-              {activePhoto && (
-                <div className="absolute right-6 bottom-5 left-6 z-10 flex items-end justify-between gap-4 text-[#F3EFE7]">
-                  <div>
-                    <p className="font-mono text-[10px] tracking-[0.2em] text-[#E6B89C] uppercase">
-                      {activePhoto.client[lang]}
-                    </p>
-                    <p className="mt-1 font-editorial text-xl font-medium tracking-wide sm:text-2xl">
-                      {activePhoto.title[lang]}
-                    </p>
-                  </div>
-                  <span className="hidden shrink-0 border border-[#F3EFE7]/35 px-3 py-1 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors group-hover:border-[#B84A27] group-hover:bg-[#B84A27] sm:inline-block">
-                    {lang === 'zh' ? '全屏看片' : 'Full Plate'}
-                  </span>
-                </div>
-              )}
+              <p className="font-display text-lg font-bold tracking-tight text-[#09090B] sm:text-xl">
+                {m.value}
+              </p>
+              <p className="mt-1 line-clamp-2 text-[10.5px] leading-snug text-[#646770]">
+                {m.label[lang]}
+              </p>
             </div>
-
-            {/* 舞台下方：胶片底片索引切换条 */}
-            <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[#171513]/14 pt-4">
-              {featuredIndices.map((photoIdx, i) => {
-                const item = photos[photoIdx]
-                if (!item) return null
-                const isActive = i === plateIdx
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setPlateIdx(i)}
-                    className={`group flex items-center gap-3 border p-2 text-left transition-colors ${
-                      isActive
-                        ? 'border-[#171513] bg-[#EAE3D5]/90'
-                        : 'border-transparent bg-transparent hover:border-[#171513]/18'
-                    }`}
-                  >
-                    <div className="h-11 w-14 shrink-0 overflow-hidden bg-[#100F0E]">
-                      <img
-                        src={item.image}
-                        alt={item.title[lang]}
-                        className={`h-full w-full object-cover transition-opacity ${
-                          isActive ? 'opacity-100' : 'opacity-65 group-hover:opacity-100'
-                        }`}
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[9px] tracking-[0.18em] text-[#B84A27] uppercase">
-                        0{i + 1} · {item.year}
-                      </p>
-                      <p className="mt-0.5 truncate text-[12px] font-medium text-[#171513]">
-                        {item.title[lang]}
-                      </p>
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+          ))}
         </div>
       </div>
+
+      {/* 镜头绽放全宽沉浸主画幅（滚动时从 0.90 平滑缩放至 1.0，极致视觉冲击力） */}
+      {heroWidePhoto && (
+        <div className="relative z-20 mx-auto mt-14 max-w-[1380px] px-4 sm:mt-20 sm:px-8 lg:mt-24">
+          <div
+            ref={expandFrameRef}
+            onClick={() => onOpenPhoto(heroWideIdx)}
+            data-cursor={lang === 'zh' ? '全屏看片' : 'INSPECT'}
+            className="kinetic-float-shadow group relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[28px] bg-[#09090B] will-change-transform sm:aspect-[21/10]"
+          >
+            <img
+              src={heroWidePhoto.image}
+              alt={heroWidePhoto.title[lang]}
+              className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+
+            {/* 顶部光学参数浮窗 */}
+            <div className="absolute top-5 right-5 left-5 flex items-center justify-between gap-3">
+              <span className="frosted-dark-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[10px] tracking-[0.14em] text-white uppercase">
+                <Aperture size={13} className="text-[#FB7185]" />
+                <span>FEATURED SHOWREEL PLATE</span>
+              </span>
+              <span className="frosted-dark-pill hidden items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[10px] tracking-[0.1em] text-white/90 sm:inline-flex">
+                <Sparkle size={12} className="text-[#FB7185]" />
+                <span>{heroWidePhoto.exif}</span>
+              </span>
+            </div>
+
+            {/* 底部作品信息 */}
+            <div className="absolute right-6 bottom-6 left-6 flex flex-col justify-between gap-3 text-white sm:flex-row sm:items-end">
+              <div>
+                <p className="font-mono text-[11px] tracking-[0.16em] text-white/75 uppercase">
+                  {heroWidePhoto.client[lang]}
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                  {heroWidePhoto.title[lang]}
+                </h2>
+              </div>
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-semibold text-[#09090B] transition-colors group-hover:bg-[#E11D48] group-hover:text-white">
+                <span>{lang === 'zh' ? '进入全屏灯箱' : 'Open Lightbox'}</span>
+                <ArrowUpRight size={14} />
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
