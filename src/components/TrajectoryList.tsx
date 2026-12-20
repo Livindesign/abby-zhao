@@ -1,11 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { CaretDown } from '@phosphor-icons/react'
 import type { ExperienceItem, Lang } from '../types/portfolio'
-
-gsap.registerPlugin(ScrollTrigger)
 
 interface TrajectoryListProps {
   experiences: ExperienceItem[]
@@ -13,154 +6,94 @@ interface TrajectoryListProps {
 }
 
 /**
- * 全宽瑞士极简 16 年演进轨迹纯列表（无左侧冗余配图）：
- * 背景保留超大低对比衬线年份水印随滚动缓慢视差，聚焦清晰履历与量化交付。
+ * 十六年履历编年史（Chronicle Ledger）：
+ * - 严格保持全宽纯排版列表，左侧零配图
+ * - 瑞士 1px 细线表格秩序，清晰展示时间段、地点、组织角色与量化贡献
  */
 export function TrajectoryList({ experiences, lang }: TrajectoryListProps) {
-  const sectionRef = useRef<HTMLElement>(null)
-  const watermarkRef = useRef<HTMLDivElement>(null)
-  const [activeIdx, setActiveIdx] = useState(0)
-  const reduceMotion = useReducedMotion()
-
-  useEffect(() => {
-    if (reduceMotion || !sectionRef.current || !watermarkRef.current) return
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        watermarkRef.current,
-        { yPercent: -10 },
-        {
-          yPercent: 14,
-          ease: 'none',
-          force3D: true,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        }
-      )
-    }, sectionRef)
-
-    return () => ctx.revert()
-  }, [reduceMotion])
-
-  const activeExp = experiences[activeIdx] || experiences[0]
-
   return (
     <section
-      id="trajectory"
-      ref={sectionRef}
-      className="relative overflow-hidden border-t border-[#0C0D10]/10 bg-[#F9FAFB] py-24 sm:py-32 lg:py-40"
+      id="chronicle"
+      className="w-full border-b border-[#171513]/14 bg-[#EAE3D5]/55 py-20 sm:py-28"
     >
-      <div
-        ref={watermarkRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[-2vw] top-8 select-none font-editorial font-medium italic leading-none tracking-[-0.04em] stroke-editorial opacity-70 will-change-transform"
-        style={{ fontSize: 'clamp(9rem, 22vw, 22rem)' }}
-      >
-        {activeExp?.yearMark || '2022'}
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        <div className="mb-14 max-w-2xl">
-          <h2
-            className="font-display font-semibold tracking-[-0.04em] text-[#0C0D10]"
-            style={{ fontSize: 'clamp(2.2rem, 4.3vw, 3.9rem)', lineHeight: 1.04 }}
-          >
-            {lang === 'zh' ? '16 年演进轨迹' : '16-Year Trajectory'}
-          </h2>
-          <p className="mt-3 text-[14.5px] leading-relaxed text-[#5C626E]">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        {/* 区块眉题 */}
+        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-[#171513]/18 pb-7 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B84A27] uppercase">
+              {lang === 'zh' ? 'ROOM 03 · 16-YEAR CHRONICLE' : 'ROOM 03 · 16-YEAR CHRONICLE'}
+            </p>
+            <h2 className="mt-3 font-editorial text-4xl font-normal tracking-tight text-[#171513] sm:text-5xl">
+              {lang === 'zh' ? '十六年职业履历编年' : 'Sixteen-Year Chronicle'}
+            </h2>
+          </div>
+          <p className="max-w-md text-[13.5px] leading-relaxed text-[#5C544B]">
             {lang === 'zh'
-              ? '从大型互联网视觉规范与 10+ 人设计管理，到 0→1 AI 产品矩阵、30 店全渠道品牌与万级商业摄影闭环。'
-              : 'From enterprise UI systems and 10+ designer leadership to 0-to-1 AI apps, 30-store branding, and commercial photography.'}
+              ? '从智联招聘、58 集团 8 年设计团队治理，到独立统筹 AI 产品矩阵与全国 30 家连锁水晶品牌商业影像全案。'
+              : 'From Zhaopin and 8 years managing 10+ designers at 58 Group to leading AI wellness apps and 30-store commercial photography.'}
           </p>
         </div>
 
-        <div className="divide-y divide-[#0C0D10]/12 border-y border-[#0C0D10]/12">
-          {experiences.map((exp, idx) => {
-            const isOpen = idx === activeIdx
-            return (
-              <div
-                key={exp.id}
-                onMouseEnter={() => setActiveIdx(idx)}
-                onClick={() => setActiveIdx(idx)}
-                className={`cursor-pointer py-7 transition-opacity duration-300 sm:py-8 ${
-                  isOpen ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-                }`}
-              >
-                <div className="grid grid-cols-1 items-baseline gap-3 md:grid-cols-12 md:gap-6">
-                  <div className="md:col-span-3">
-                    <div className="font-mono text-xs font-medium text-[#0A6B5C] tabular-nums">
-                      {exp.period}
-                    </div>
-                    <div className="mt-1 font-mono text-[11.5px] text-[#5C626E]">
-                      {lang === 'zh' ? exp.location.zh : exp.location.en}
-                    </div>
-                  </div>
-
-                  <div className="md:col-span-8">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <h3 className="font-display text-xl font-semibold tracking-tight text-[#0C0D10] sm:text-2xl">
-                        {lang === 'zh' ? exp.company.zh : exp.company.en}
-                      </h3>
-                      {exp.badge && (
-                        <span className="rounded-full bg-[#0A6B5C]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#0A6B5C]">
-                          {lang === 'zh' ? exp.badge.zh : exp.badge.en}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="mt-1.5 text-sm font-medium text-[#5C626E]">
-                      {lang === 'zh' ? exp.role.zh : exp.role.en}
-                    </div>
-
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={reduceMotion ? false : { height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                          className="overflow-hidden"
-                        >
-                          <div className="pt-4">
-                            <p className="text-[14.5px] leading-relaxed text-[#5C626E]">
-                              {lang === 'zh' ? exp.context.zh : exp.context.en}
-                            </p>
-                            <ul className="mt-4 space-y-2.5">
-                              {exp.highlights.map((hl, hIdx) => (
-                                <li
-                                  key={hIdx}
-                                  className="flex items-start gap-3 text-[14.5px] leading-[1.74] text-[#1E2430]"
-                                >
-                                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0A6B5C]" />
-                                  <span>{lang === 'zh' ? hl.zh : hl.en}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  <div className="hidden justify-end md:col-span-1 md:flex">
-                    <span
-                      className={`flex h-9 w-9 items-center justify-center rounded-full border border-[#0C0D10]/12 transition-transform duration-300 ${
-                        isOpen
-                          ? 'rotate-180 border-[#0C0D10] bg-[#0C0D10] text-white'
-                          : 'text-[#0C0D10]'
-                      }`}
-                    >
-                      <CaretDown size={14} weight="regular" />
-                    </span>
-                  </div>
+        {/* 纯全宽细线履历表（无左侧配图） */}
+        <div className="divide-y divide-[#171513]/14 border-b border-[#171513]/14">
+          {experiences.map((exp, idx) => (
+            <article
+              key={exp.id}
+              className="group grid grid-cols-1 gap-6 py-9 transition-colors hover:bg-[#F3EFE7]/75 sm:px-4 md:grid-cols-12 md:gap-8 lg:py-11"
+            >
+              {/* 左栏：等宽时间段与坐标（不换行） */}
+              <div className="md:col-span-3">
+                <div className="flex items-baseline gap-3">
+                  <span className="font-editorial text-3xl italic text-[#B84A27]">
+                    {exp.yearMark}
+                  </span>
+                  <span className="font-mono text-[11px] tracking-[0.12em] whitespace-nowrap text-[#171513]">
+                    {exp.period}
+                  </span>
                 </div>
+                <p className="mt-2 font-mono text-[10px] tracking-[0.14em] text-[#665E55] uppercase">
+                  {exp.location[lang]}
+                </p>
+                {exp.badge && (
+                  <span className="mt-3 inline-block border border-[#B84A27]/35 bg-[#B84A27]/8 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.1em] text-[#B84A27]">
+                    {exp.badge[lang]}
+                  </span>
+                )}
               </div>
-            )
-          })}
+
+              {/* 右栏：组织、职衔与核心业绩要点 */}
+              <div className="md:col-span-9">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-editorial text-2xl font-semibold tracking-tight text-[#171513] sm:text-3xl">
+                    {exp.company[lang]}
+                  </h3>
+                  <span className="font-mono text-[10px] tracking-[0.16em] text-[#665E55]">
+                    № 0{idx + 1}
+                  </span>
+                </div>
+
+                <p className="mt-1.5 text-[15px] font-medium text-[#B84A27]">
+                  {exp.role[lang]}
+                </p>
+
+                <p className="mt-3 text-[14px] leading-[1.85] text-[#4A433C]">
+                  {exp.context[lang]}
+                </p>
+
+                <ul className="mt-5 space-y-2.5 border-t border-[#171513]/10 pt-4">
+                  {exp.highlights.map((hl, hIdx) => (
+                    <li
+                      key={hIdx}
+                      className="flex items-start gap-3 text-[13.5px] leading-[1.8] text-[#3B352F]"
+                    >
+                      <span className="mt-2.5 h-1 w-3 shrink-0 bg-[#B84A27]" />
+                      <span>{hl[lang]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

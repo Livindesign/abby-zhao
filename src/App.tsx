@@ -97,7 +97,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] text-[#0C0D10]">
+    <div className="min-h-screen bg-[#F3EFE7] text-[#171513]">
       <ShutterPreloader onDone={() => setStageReady(true)} />
       <PrecisionCursor />
 
@@ -105,6 +105,7 @@ export function App() {
         profile={data.profile}
         lang={lang}
         track={track}
+        onChangeTrack={setTrack}
         onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
         onSecretTrigger={triggerAdminEntry}
       />
@@ -112,37 +113,38 @@ export function App() {
       <main className="w-full max-w-full overflow-x-clip">
         <Hero
           profile={data.profile}
+          metrics={data.metrics}
+          photos={data.photoWorks}
           lang={lang}
           track={track}
           onChangeTrack={setTrack}
+          onOpenPhoto={(index) =>
+            setLightboxState({ list: data.photoWorks, index })
+          }
           ready={stageReady}
         />
 
-        <EditorialManifesto
-          profile={data.profile}
-          metrics={data.metrics}
-          lang={lang}
-        />
+        <EditorialManifesto profile={data.profile} lang={lang} />
 
-        {/* 商业摄影优先模式下将摄影画廊前置；全览/设计管理模式下先展设计全案再入摄影美术馆 */}
-        {track === 'photo' ? (
-          <PhotographyGallery
-            photos={data.photoWorks}
+        {/* 全览/商业摄影模式：先步入深黑摄影暗房大展，再切换回暖宣纸设计卷宗，空间反差极具画册感 */}
+        {track === 'design' ? (
+          <DesignCasesCinema
+            cases={data.designCases}
             lang={lang}
-            onOpenLightbox={(list, index) => setLightboxState({ list, index })}
+            onSelectCase={(item) => setSelectedCase(item)}
           />
         ) : (
           <>
-            <DesignCasesCinema
-              cases={data.designCases}
+            <PhotographyGallery
+              photos={data.photoWorks}
               lang={lang}
-              onSelectCase={(item) => setSelectedCase(item)}
+              onOpenLightbox={(list, index) => setLightboxState({ list, index })}
             />
             {track === 'all' && (
-              <PhotographyGallery
-                photos={data.photoWorks}
+              <DesignCasesCinema
+                cases={data.designCases}
                 lang={lang}
-                onOpenLightbox={(list, index) => setLightboxState({ list, index })}
+                onSelectCase={(item) => setSelectedCase(item)}
               />
             )}
           </>

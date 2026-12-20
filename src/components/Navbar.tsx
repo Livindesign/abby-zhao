@@ -1,127 +1,157 @@
-import { useEffect, useRef } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Globe } from '@phosphor-icons/react'
+import { useEffect, useRef, useState } from 'react'
+import { GlobeSimple, LockSimple } from '@phosphor-icons/react'
 import type { Lang, ProfileData, ViewTrack } from '../types/portfolio'
-
-gsap.registerPlugin(ScrollTrigger)
 
 interface NavbarProps {
   profile: ProfileData
   lang: Lang
   track: ViewTrack
+  onChangeTrack: (next: ViewTrack) => void
   onToggleLang: () => void
   onSecretTrigger: () => void
 }
 
 /**
- * 悬浮极简美术馆玻璃导航：
- * 彻底零公开编辑按钮；连点左上角 AZ 标志 5 次（或 #studio / Ctrl+Shift+L）呼出私有身份锁。
+ * 全宽瑞士编辑部报头（Masthead）：
+ * - 彻底摒弃居中悬浮胶囊，改为 1px 细线通栏杂志报头
+ * - 隐藏后台暗门保留：连续点击左上角 ABBY ZHAO / AZ 刊头 5 次触发
  */
 export function Navbar({
   profile,
   lang,
   track,
+  onChangeTrack,
   onToggleLang,
   onSecretTrigger,
 }: NavbarProps) {
+  const [scrolled, setScrolled] = useState(false)
   const tapCountRef = useRef(0)
   const tapTimerRef = useRef<number | null>(null)
-  const progressRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const bar = progressRef.current
-    if (!bar) return
-    const trigger = ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      onUpdate: (self) => {
-        bar.style.transform = `scaleX(${self.progress})`
-      },
-    })
-    return () => trigger.kill()
+    const onScroll = () => setScrolled(window.scrollY > 36)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const handleBrandClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleMastheadTap = () => {
     tapCountRef.current += 1
     if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current)
     if (tapCountRef.current >= 5) {
-      e.preventDefault()
       tapCountRef.current = 0
       onSecretTrigger()
       return
     }
     tapTimerRef.current = window.setTimeout(() => {
       tapCountRef.current = 0
-    }, 2200)
+    }, 1400)
   }
 
-  const navItems = [
-    ...(track !== 'photo'
-      ? [{ href: '#design-works', label: lang === 'zh' ? '设计管理全案' : 'Design Cases' }]
-      : []),
-    ...(track !== 'design'
-      ? [{ href: '#photography', label: lang === 'zh' ? '商业摄影画廊' : 'Photography' }]
-      : []),
-    { href: '#trajectory', label: lang === 'zh' ? '16 年履历' : 'Trajectory' },
-    { href: '#craft', label: lang === 'zh' ? '核心能力' : 'Craft' },
-    { href: '#contact', label: lang === 'zh' ? '联系' : 'Contact' },
+  const navLinks = [
+    {
+      href: '#darkroom',
+      zh: '影像暗房',
+      en: 'Exhibition',
+      hidden: track === 'design',
+    },
+    {
+      href: '#dossier',
+      zh: '设计卷宗',
+      en: 'Dossier',
+      hidden: track === 'photo',
+    },
+    { href: '#chronicle', zh: '十六年志', en: 'Chronicle', hidden: false },
+    { href: '#colophon', zh: '联络档案', en: 'Colophon', hidden: false },
+  ].filter((item) => !item.hidden)
+
+  const tracks: { id: ViewTrack; zh: string; en: string }[] = [
+    { id: 'all', zh: '全册', en: 'Index' },
+    { id: 'photo', zh: '商业摄影', en: 'Photo' },
+    { id: 'design', zh: '设计管理', en: 'Design' },
   ]
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-8 sm:pt-5">
-      <div className="pointer-events-auto glass-pill mx-auto flex h-14 max-w-[1180px] items-center justify-between rounded-full border border-[#0C0D10]/10 px-3 sm:px-4">
-        <a
-          href="#top"
-          onClick={handleBrandClick}
-          className="group flex items-center gap-2.5 whitespace-nowrap rounded-full pl-1 pr-2 focus:outline-none"
+    <header
+      className={`sticky top-0 z-50 w-full transition-colors duration-300 ${
+        scrolled
+          ? 'border-b border-[#171513]/14 bg-[#F3EFE7]/92 backdrop-blur-md'
+          : 'border-b border-[#171513]/10 bg-[#F3EFE7]/80 backdrop-blur-sm'
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+        {/* 左侧：杂志刊头与隐藏 5 连击暗门 */}
+        <button
+          type="button"
+          onClick={handleMastheadTap}
+          className="group flex items-baseline gap-3 text-left focus:outline-none"
+          title={profile.name[lang]}
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0C0D10] font-mono text-[11px] font-medium tracking-wider text-white transition-colors duration-300 group-hover:bg-[#0A6B5C]">
-            {profile.monogram || 'AZ'}
+          <span className="font-editorial text-2xl font-medium tracking-tight text-[#171513] sm:text-[26px]">
+            Abby Zhao
           </span>
-          <span className="font-display text-sm font-semibold tracking-tight text-[#0C0D10]">
-            {lang === 'zh' ? profile.name.zh : profile.name.en}
+          <span className="hidden font-mono text-[10px] tracking-[0.22em] text-[#665E55] uppercase sm:inline">
+            / {profile.name.zh} · №16
           </span>
-        </a>
+        </button>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary Navigation">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap text-[13px] font-medium text-[#5C626E] transition-colors duration-200 hover:text-[#0C0D10]"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleLang}
-            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#0C0D10]/12 bg-white/95 px-3.5 text-xs font-medium text-[#0C0D10] transition-colors hover:border-[#0C0D10]/40"
-            aria-label="Switch Language"
-          >
-            <Globe size={14} weight="regular" className="text-[#5C626E]" />
-            <span className="font-mono">{lang === 'zh' ? 'EN' : '中文'}</span>
-          </button>
-
-          <a
-            href="#contact"
-            className="hidden h-9 items-center whitespace-nowrap rounded-full bg-[#0C0D10] px-4 text-xs font-medium text-white transition-colors hover:bg-[#0A6B5C] sm:inline-flex"
-          >
-            {lang === 'zh' ? '预约沟通' : 'Inquire'}
-          </a>
+        {/* 中部：紧凑双赛道模式切换（瑞士细线分段） */}
+        <div className="hidden items-center border border-[#171513]/15 bg-[#EAE3D5]/60 p-0.5 md:flex">
+          {tracks.map((item) => {
+            const active = track === item.id
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onChangeTrack(item.id)}
+                className={`px-3.5 py-1 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors ${
+                  active
+                    ? 'bg-[#171513] text-[#F3EFE7]'
+                    : 'text-[#665E55] hover:text-[#171513]'
+                }`}
+              >
+                {lang === 'zh' ? item.zh : item.en}
+              </button>
+            )
+          })}
         </div>
-      </div>
 
-      <div className="mx-auto mt-1.5 max-w-[1120px] px-6">
-        <div
-          ref={progressRef}
-          style={{ transform: 'scaleX(0)' }}
-          className="h-[1.5px] origin-left rounded-full bg-[#0A6B5C]/85 will-change-transform"
-        />
+        {/* 右侧：目录锚点 + 语言切换 + 加密联络 */}
+        <nav className="flex items-center gap-5 lg:gap-7">
+          <div className="hidden items-center gap-6 lg:flex">
+            {navLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="font-mono text-[11px] tracking-[0.14em] text-[#665E55] uppercase transition-colors hover:text-[#B84A27]"
+              >
+                {lang === 'zh' ? item.zh : item.en}
+              </a>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onToggleLang}
+              className="inline-flex items-center gap-1.5 border border-[#171513]/15 px-2.5 py-1.5 font-mono text-[10px] tracking-[0.16em] text-[#171513] uppercase transition-colors hover:border-[#171513] hover:bg-[#171513] hover:text-[#F3EFE7]"
+              aria-label="Toggle language"
+            >
+              <GlobeSimple size={13} />
+              <span>{lang === 'zh' ? 'EN' : '中文'}</span>
+            </button>
+
+            <a
+              href="#colophon"
+              className="inline-flex items-center gap-1.5 bg-[#B84A27] px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-[#F3EFE7] uppercase transition-colors hover:bg-[#171513]"
+            >
+              <LockSimple size={12} />
+              <span className="hidden sm:inline">
+                {lang === 'zh' ? '私密联络' : 'Inquire'}
+              </span>
+            </a>
+          </div>
+        </nav>
       </div>
     </header>
   )

@@ -1,216 +1,87 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useReducedMotion } from 'motion/react'
-import type { Lang, MetricItem, ProfileData } from '../types/portfolio'
-
-gsap.registerPlugin(ScrollTrigger)
+import type { Lang, ProfileData } from '../types/portfolio'
 
 interface EditorialManifestoProps {
   profile: ProfileData
-  metrics: MetricItem[]
   lang: Lang
 }
 
-export function EditorialManifesto({ profile, metrics, lang }: EditorialManifestoProps) {
-  const wrapRef = useRef<HTMLElement>(null)
-  const frameRef = useRef<HTMLDivElement>(null)
-  const marqueeRef = useRef<HTMLDivElement>(null)
-  const reduceMotion = useReducedMotion()
-
-  const text = lang === 'zh' ? profile.manifesto.zh : profile.manifesto.en
-
-  const tokens = useMemo(() => {
-    if (lang === 'en') {
-      const words = text.split(' ')
-      const chunks: string[] = []
-      for (let i = 0; i < words.length; i += 2) {
-        chunks.push(words.slice(i, i + 2).join(' ') + (i + 2 < words.length ? ' ' : ''))
-      }
-      return chunks
-    }
-    const out: string[] = []
-    let buf = ''
-    for (const ch of text) {
-      buf += ch
-      if (buf.length >= 5 || /[，。、：；！？—]/.test(ch)) {
-        out.push(buf)
-        buf = ''
-      }
-    }
-    if (buf) out.push(buf)
-    return out
-  }, [text, lang])
-
-  useEffect(() => {
-    if (reduceMotion || !wrapRef.current) return
-
-    const ctx = gsap.context(() => {
-      if (frameRef.current) {
-        gsap.fromTo(
-          frameRef.current,
-          { scale: 0.94, y: 24 },
-          {
-            scale: 1,
-            y: 0,
-            ease: 'none',
-            force3D: true,
-            scrollTrigger: {
-              trigger: frameRef.current,
-              start: 'top 90%',
-              end: 'top 30%',
-              scrub: true,
-            },
-          }
-        )
-      }
-
-      const spans = gsap.utils.toArray<HTMLElement>('.editorial-token')
-      gsap.fromTo(
-        spans,
-        { opacity: 0.16 },
-        {
-          opacity: 1,
-          stagger: 0.06,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: wrapRef.current,
-            start: 'top 74%',
-            end: 'bottom 58%',
-            scrub: true,
-          },
-        }
-      )
-
-      if (marqueeRef.current) {
-        gsap.to(marqueeRef.current, {
-          xPercent: -22,
-          ease: 'none',
-          force3D: true,
-          scrollTrigger: {
-            trigger: wrapRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        })
-      }
-    }, wrapRef)
-
-    return () => ctx.revert()
-  }, [reduceMotion, tokens])
+/**
+ * 策展人卷首语与双栖索引（Editorial Essay）：
+ * - 彻底摒弃跑马灯与卡片数字墙，改为纯正出版物双栏卷首语 + 4 项复合资质细线注脚表
+ */
+export function EditorialManifesto({ profile, lang }: EditorialManifestoProps) {
+  const credentials = [
+    {
+      index: 'I',
+      zhLabel: '大厂设计治理',
+      enLabel: 'Enterprise Governance',
+      zhVal: '58 集团 8 年设计经理 · 统筹黄页/车/中台 10+ 人团队',
+      enVal: '8 Yrs Design Manager at 58 Group · 10+ Designers across 3 BUs',
+    },
+    {
+      index: 'II',
+      zhLabel: 'DesignOps 与 AI',
+      enLabel: 'DesignOps & AIGC',
+      zhVal: '主导「风火轮」提效工具、0→1 AI 心理产品矩阵与 AI 短剧 IP',
+      enVal: 'Co-led Fenghuolun DesignOps, 0-to-1 AI Wellness Apps & AIGC IP',
+    },
+    {
+      index: 'III',
+      zhLabel: '高反光商业棚拍',
+      enLabel: 'Reflective Studio Craft',
+      zhVal: '全国 30 家连锁水晶门店 10,000+ 件高反光珠宝静物交付',
+      enVal: '10,000+ Reflective Crystal & Jewelry Studio Shoots across 30 Stores',
+    },
+    {
+      index: 'IV',
+      zhLabel: '千场活动与人物 IP',
+      enLabel: 'Live & Portrait Direction',
+      zhVal: '1,000+ 场活动即拍即传、1,000+ 人次主理人情绪肖像与排版闭环',
+      enVal: '1,000+ Live Events Fast-Turnaround & 1,000+ Founder IP Portraits',
+    },
+  ]
 
   return (
-    <section ref={wrapRef} className="relative py-20 sm:py-28 lg:py-36">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12">
-        <div
-          ref={frameRef}
-          className="atelier-shadow overflow-hidden rounded-[24px] border border-[#0C0D10]/8 bg-white p-7 sm:p-12 lg:p-16 will-change-transform"
-        >
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-3">
-              <div className="inline-flex items-center gap-2 font-mono text-xs text-[#5C626E]">
-                <span className="h-px w-6 bg-[#0A6B5C]" />
-                <span>{lang === 'zh' ? '视觉与影像主张' : 'Philosophy'}</span>
-              </div>
-              <p className="mt-5 text-xs leading-relaxed text-[#5C626E]">
-                {lang === 'zh' ? profile.bio.zh : profile.bio.en}
-              </p>
-            </div>
-
-            <div className="lg:col-span-9">
-              <p
-                className="font-display font-medium tracking-[-0.026em] text-[#0C0D10]"
-                style={{
-                  fontSize: 'clamp(1.55rem, 3.0vw, 2.75rem)',
-                  lineHeight: 1.38,
-                }}
-              >
-                {tokens.map((t, i) => (
-                  <span key={`${lang}-${i}`} className="editorial-token inline">
-                    {t}
-                  </span>
-                ))}
-              </p>
-
-              <div className="mt-12 grid grid-cols-2 gap-6 border-t border-[#0C0D10]/10 pt-8 lg:grid-cols-4">
-                {metrics.map((m) => (
-                  <div key={m.id}>
-                    <div
-                      className={`font-display text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl ${
-                        m.accent ? 'text-[#0A6B5C]' : 'text-[#0C0D10]'
-                      }`}
-                    >
-                      {m.value}
-                    </div>
-                    <div className="mt-1.5 text-xs leading-relaxed text-[#5C626E]">
-                      {lang === 'zh' ? m.label.zh : m.label.en}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* 稀缺双栖身份背书坐标条 */}
-              <div className="mt-8 grid grid-cols-2 gap-3 border-t border-[#0C0D10]/8 pt-6 lg:grid-cols-4">
-                {[
-                  {
-                    k: lang === 'zh' ? '大厂管理沉淀' : 'Enterprise Scale',
-                    v: lang === 'zh' ? '58 集团 8 年 · 10+ 人团队' : '58 Group 8Y · 10+ Team',
-                  },
-                  {
-                    k: lang === 'zh' ? '提效体系建设' : 'DesignOps Tooling',
-                    v: lang === 'zh' ? '风火轮组件与多线规范' : 'Fenghuolun & Tokens',
-                  },
-                  {
-                    k: lang === 'zh' ? '全渠道商业落地' : 'Omnichannel Brand',
-                    v: lang === 'zh' ? 'AI 产品矩阵 + 30 家门店' : 'AI Apps + 30 Stores',
-                  },
-                  {
-                    k: lang === 'zh' ? '商业摄影闭环' : 'Commercial Photo',
-                    v: lang === 'zh' ? '万级珠宝 + 千场活动快拍' : '10K+ Jewelry & Events',
-                  },
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-xl bg-[#F9FAFB] px-3.5 py-2.5 ring-1 ring-[#0C0D10]/6"
-                  >
-                    <div className="font-mono text-[10.5px] text-[#5C626E]">{item.k}</div>
-                    <div className="mt-0.5 text-xs font-semibold text-[#0C0D10]">{item.v}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
+    <section className="w-full border-b border-[#171513]/14 bg-[#F3EFE7] py-16 sm:py-24">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* 左栏：大号衬线序言 */}
+          <div className="lg:col-span-7">
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B84A27] uppercase">
+              {lang === 'zh' ? 'EDITORIAL STATEMENT · 视觉哲学' : 'EDITORIAL STATEMENT'}
+            </p>
+            <blockquote className="mt-5 font-editorial text-2xl leading-[1.45] font-normal text-[#171513] sm:text-3xl lg:text-[34px]">
+              “{profile.manifesto[lang]}”
+            </blockquote>
+            <p className="mt-6 max-w-2xl text-[15px] leading-[1.9] text-[#5C544B]">
+              {profile.bio[lang]}
+            </p>
           </div>
-        </div>
-      </div>
 
-      {/* 滚动联动轮廓字带 */}
-      <div className="mt-20 overflow-hidden border-y border-[#0C0D10]/8 bg-[#F9FAFB] py-6 select-none sm:mt-28">
-        <div
-          ref={marqueeRef}
-          className="flex w-max items-center gap-12 whitespace-nowrap font-editorial text-5xl font-medium tracking-[-0.02em] will-change-transform sm:text-7xl"
-        >
-          {[
-            'DESIGN LEADERSHIP',
-            'COMMERCIAL PHOTOGRAPHY',
-            'DESIGNOPS & TOKENS',
-            '10,000+ JEWELRY SHOOTS',
-            '30-STORE BRAND IDENTITY',
-            'AIGC VISUAL STORYTELLING',
-          ].map((word, idx) => (
-            <span key={idx} className="flex items-center gap-12">
-              <span
-                className={
-                  idx % 2 === 0
-                    ? 'stroke-editorial-strong italic'
-                    : 'text-[#0C0D10]/85'
-                }
-              >
-                {word}
-              </span>
-              <span className="h-2 w-2 rounded-full bg-[#0A6B5C]" />
-            </span>
-          ))}
+          {/* 右栏：瑞士 1px 细线双栖凭证注脚表 */}
+          <div className="flex flex-col justify-between border-t border-[#171513]/14 pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#665E55] uppercase">
+              {lang === 'zh' ? 'DUAL-TRACK CREDENTIALS · 复合履历坐标' : 'DUAL-TRACK CREDENTIALS'}
+            </p>
+
+            <dl className="mt-5 divide-y divide-[#171513]/12">
+              {credentials.map((item) => (
+                <div key={item.index} className="grid grid-cols-12 gap-3 py-4">
+                  <dt className="col-span-4 flex items-baseline gap-2.5">
+                    <span className="font-editorial text-sm italic text-[#B84A27]">
+                      {item.index}.
+                    </span>
+                    <span className="font-mono text-[10px] tracking-[0.12em] text-[#171513] uppercase">
+                      {lang === 'zh' ? item.zhLabel : item.enLabel}
+                    </span>
+                  </dt>
+                  <dd className="col-span-8 text-[13px] leading-relaxed text-[#4A433C]">
+                    {lang === 'zh' ? item.zhVal : item.enVal}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </div>
     </section>

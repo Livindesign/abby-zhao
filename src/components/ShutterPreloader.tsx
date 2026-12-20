@@ -1,82 +1,59 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 interface ShutterPreloaderProps {
   onDone: () => void
 }
 
 /**
- * 相机光学快门与光圈刻度开场（0.72s）：定调视觉总监 × 商业摄影师美学气场。
+ * 胶片暗房揭幕（0.62s 极速）：双帘水平对开露出画册首屏，绝不拖慢首屏进入
  */
 export function ShutterPreloader({ onDone }: ShutterPreloaderProps) {
-  const reduceMotion = useReducedMotion()
-  const [progress, setProgress] = useState(0)
-  const [visible, setVisible] = useState(!reduceMotion)
+  const [phase, setPhase] = useState<'visible' | 'opening' | 'gone'>('visible')
 
   useEffect(() => {
-    if (reduceMotion) {
+    const t1 = window.setTimeout(() => setPhase('opening'), 260)
+    const t2 = window.setTimeout(() => {
+      setPhase('gone')
       onDone()
-      return
+    }, 680)
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
     }
-    let rafId = 0
-    const start = performance.now()
-    const duration = 680
+  }, [onDone])
 
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration)
-      const eased = 1 - Math.pow(1 - t, 3)
-      setProgress(Math.round(eased * 100))
-      if (t < 1) {
-        rafId = requestAnimationFrame(step)
-      } else {
-        setTimeout(() => {
-          setVisible(false)
-          onDone()
-        }, 100)
-      }
-    }
-
-    rafId = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(rafId)
-  }, [onDone, reduceMotion])
+  if (phase === 'gone') return null
 
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ y: 0 }}
-          exit={{ y: '-100%' }}
-          transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col justify-between bg-white px-6 py-8 sm:px-12 sm:py-10"
-        >
-          <div className="flex items-center justify-between font-mono text-xs text-[#5C626E]">
-            <span>ABBY ZHAO — ATELIER</span>
-            <span>f/1.4 · 1/250s · ISO 100</span>
-          </div>
-
-          <div className="mx-auto w-full max-w-4xl">
-            <div className="flex items-baseline justify-between">
-              <span className="font-editorial text-2xl italic text-[#5C626E] sm:text-3xl">
-                Design Leadership &amp; Commercial Photography
-              </span>
-              <span className="font-editorial text-6xl font-medium tracking-tight text-[#0C0D10] tabular-nums sm:text-8xl">
-                {String(progress).padStart(2, '0')}
-              </span>
-            </div>
-            <div className="mt-5 h-[1.5px] w-full overflow-hidden bg-[#0C0D10]/10">
-              <div
-                className="h-full origin-left bg-[#0A6B5C]"
-                style={{ transform: `scaleX(${progress / 100})` }}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between font-mono text-[11px] text-[#5C626E]">
-            <span>HANGZHOU / REMOTE UTC+8</span>
-            <span>2009 — {new Date().getFullYear()}</span>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 z-[100] flex overflow-hidden"
+    >
+      {/* 左侧暗房帘幕 */}
+      <div
+        className={`h-full w-1/2 bg-[#100F0E] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+          phase === 'opening' ? '-translate-x-full' : 'translate-x-0'
+        }`}
+      />
+      {/* 右侧暗房帘幕 */}
+      <div
+        className={`h-full w-1/2 bg-[#100F0E] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+          phase === 'opening' ? 'translate-x-full' : 'translate-x-0'
+        }`}
+      />
+      {/* 中央光学刊头印记 */}
+      <div
+        className={`absolute inset-0 flex flex-col items-center justify-center text-[#F3EFE7] transition-opacity duration-300 ${
+          phase === 'opening' ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        <p className="font-mono text-[10px] tracking-[0.34em] text-[#B84A27] uppercase">
+          ISSUE NO. 16 · HANGZHOU
+        </p>
+        <p className="mt-2 font-editorial text-3xl italic tracking-wide sm:text-4xl">
+          Abby Zhao
+        </p>
+      </div>
+    </div>
   )
 }

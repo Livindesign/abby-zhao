@@ -409,6 +409,34 @@ export const defaultPortfolio: PortfolioData = {
   ],
   photoWorks: [
     {
+      id: 'ph-darkroom-crystal',
+      category: 'jewelry',
+      title: { zh: '暗房琥珀水晶与洞石 · 焦散光束研究', en: 'Amber Citrine & Raw Travertine — Darkroom Caustics' },
+      client: { zh: '巧珺水晶 · 高定系列暗房主视觉', en: 'Qiaojun Crystal · Darkroom Campaign' },
+      caption: {
+        zh: '深暖暗房黑幕与单束斜向画廊聚光，精确雕琢天然白水晶与琥珀晶簇在多孔洞石上的金色折射光影。',
+        en: 'Single diagonal gallery spotlight sculpting golden caustic refractions across raw quartz and porous travertine.'
+      },
+      image: './images/photo-darkroom-crystal.jpg',
+      aspect: 'portrait',
+      exif: '100mm Macro · f/11 · 1/160s · Darkroom Spotlight',
+      year: '2026',
+    },
+    {
+      id: 'ph-editorial-director',
+      category: 'portrait',
+      title: { zh: '画廊日光与建筑线条 · 创意总监肖像', en: 'Sunlit Travertine Gallery — Creative Director Portrait' },
+      client: { zh: '品牌主理人个人 IP 杂志级肖像', en: 'Editorial Founder & Director IP' },
+      caption: {
+        zh: '利用现代美术馆洞石墙面的自然建筑斜影，呈现克制、松弛且具备专业权威感的主理人视觉名片。',
+        en: 'Architectural gallery daylight framing composed editorial presence and effortless authority.'
+      },
+      image: './images/photo-editorial-director.jpg',
+      aspect: 'landscape',
+      exif: '50mm Summilux · f/2.0 · 1/640s · Natural Gallery Light',
+      year: '2026',
+    },
+    {
       id: 'ph-crystal-1',
       category: 'jewelry',
       title: { zh: '天然白水晶与祖母绿原石 · 折射光影研究', en: 'Clear Quartz & Emerald Cluster — Caustics Study' },

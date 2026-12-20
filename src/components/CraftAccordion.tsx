@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { CapabilityCard, Lang } from '../types/portfolio'
 
 interface CraftAccordionProps {
@@ -6,102 +5,83 @@ interface CraftAccordionProps {
   lang: Lang
 }
 
+/**
+ * 2×2 瑞士建筑网格能力矩阵（Capabilities Ledger）：
+ * - 彻底摒弃横向展开手风琴，改为出版物四象限细线矩阵
+ * - 超大号斜体衬线序号 + 悬浮赤陶色指示顶线 + 量化成果 + 工具栈
+ */
 export function CraftAccordion({ capabilities, lang }: CraftAccordionProps) {
-  const [activeIdx, setActiveIdx] = useState(0)
-
   return (
-    <section id="craft" className="relative bg-white py-24 sm:py-32 lg:py-40">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
-        <div className="mb-12 max-w-2xl">
-          <h2
-            className="font-display font-semibold tracking-[-0.04em] text-[#0C0D10]"
-            style={{ fontSize: 'clamp(2.2rem, 4.2vw, 3.8rem)', lineHeight: 1.04 }}
-          >
-            {lang === 'zh' ? '设计管理 × 商业影像能力矩阵' : 'Leadership & Optical Craft'}
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#5C626E]">
+    <section className="w-full border-b border-[#171513]/14 bg-[#F3EFE7] py-20 sm:py-28">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#B84A27] uppercase">
+              {lang === 'zh'
+                ? 'ROOM 04 · DISCIPLINES & CRAFT MATRIX'
+                : 'ROOM 04 · DISCIPLINES & CRAFT MATRIX'}
+            </p>
+            <h2 className="mt-3 font-editorial text-4xl font-normal tracking-tight text-[#171513] sm:text-5xl">
+              {lang === 'zh' ? '四大核心专业能力图谱' : 'Four-Pillar Craft Matrix'}
+            </h2>
+          </div>
+          <p className="max-w-md text-[13.5px] leading-relaxed text-[#5C544B]">
             {lang === 'zh'
-              ? '将大厂设计体系治理能力与商业摄影实战深度融合，打通“视觉定位—产品规范—商业拍摄—内容转化”全链路。'
-              : 'Uniting enterprise DesignOps leadership with commercial studio photography across brand, UI, and retail conversion.'}
+              ? '打通设计组织管理、DesignOps 提效、高反光商业摄影与 AIGC 视觉内容生产，一人即可兜底从战略定调到商业成片全链路。'
+              : 'Bridging design management, DesignOps systems, high-reflection studio photography, and AIGC visual pipelines under one senior creative lead.'}
           </p>
         </div>
 
-        <div className="flex flex-col gap-4 lg:h-[470px] lg:flex-row">
-          {capabilities.map((cap, idx) => {
-            const active = idx === activeIdx
-            return (
-              <div
-                key={cap.id}
-                onMouseEnter={() => setActiveIdx(idx)}
-                onClick={() => setActiveIdx(idx)}
-                className={`relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] border p-7 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-8 ${
-                  active
-                    ? 'border-[#0C0D10]/16 bg-[#F9FAFB] shadow-[0_24px_64px_-24px_rgba(12,13,16,0.13)] lg:flex-[2.6]'
-                    : 'border-[#0C0D10]/8 bg-white hover:bg-[#F9FAFB]/70 lg:flex-[1]'
-                }`}
-              >
+        {/* 2x2 瑞士 1px 细线四象限矩阵 */}
+        <div className="grid grid-cols-1 border-t border-l border-[#171513]/15 md:grid-cols-2">
+          {capabilities.map((cap) => (
+            <div
+              key={cap.id}
+              className="group relative flex flex-col justify-between border-r border-b border-[#171513]/15 bg-[#F3EFE7] p-7 transition-colors duration-300 hover:bg-[#EAE3D5]/75 sm:p-10"
+            >
+              {/* 悬停顶部赤陶细线 */}
+              <div className="pointer-events-none absolute top-0 right-0 left-0 h-[2px] origin-left scale-x-0 bg-[#B84A27] transition-transform duration-500 ease-out group-hover:scale-x-100" />
+
+              <div>
                 <div className="flex items-start justify-between gap-4">
-                  <span
-                    className={`font-mono text-xs font-medium ${
-                      active ? 'text-[#0A6B5C]' : 'text-[#5C626E]'
-                    }`}
-                  >
+                  <span className="font-editorial text-5xl leading-none italic text-[#B84A27]/85">
                     {cap.indexLabel}
                   </span>
                   {cap.statValue && (
-                    <div
-                      className={`text-right transition-opacity duration-300 ${
-                        active ? 'opacity-100' : 'opacity-45 lg:opacity-0'
-                      }`}
-                    >
-                      <div className="font-display text-2xl font-semibold text-[#0A6B5C] tabular-nums">
+                    <div className="text-right">
+                      <p className="font-editorial text-2xl font-semibold text-[#171513]">
                         {cap.statValue}
-                      </div>
+                      </p>
                       {cap.statLabel && (
-                        <div className="font-mono text-[10.5px] text-[#5C626E]">
-                          {lang === 'zh' ? cap.statLabel.zh : cap.statLabel.en}
-                        </div>
+                        <p className="font-mono text-[10px] text-[#665E55]">
+                          {cap.statLabel[lang]}
+                        </p>
                       )}
                     </div>
                   )}
                 </div>
 
-                <div className="mt-8 lg:mt-auto">
-                  <h3 className="font-display text-xl font-semibold tracking-tight text-[#0C0D10] sm:text-2xl">
-                    {lang === 'zh' ? cap.title.zh : cap.title.en}
-                  </h3>
+                <h3 className="mt-6 font-editorial text-2xl font-medium tracking-tight text-[#171513] sm:text-3xl">
+                  {cap.title[lang]}
+                </h3>
 
-                  <div
-                    className={`overflow-hidden transition-all duration-500 ${
-                      active
-                        ? 'mt-4 max-h-96 opacity-100'
-                        : 'mt-3 max-h-40 opacity-80 lg:mt-0 lg:max-h-0 lg:opacity-0'
-                    }`}
-                  >
-                    <p className="max-w-[46ch] text-[14.5px] leading-[1.76] text-[#5C626E]">
-                      {lang === 'zh' ? cap.description.zh : cap.description.en}
-                    </p>
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {cap.tools.map((t) => (
-                        <span
-                          key={t}
-                          className="rounded-lg bg-white px-2.5 py-1 font-mono text-[11px] text-[#0C0D10] ring-1 ring-[#0C0D10]/8"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className={`mt-6 h-[2px] w-full origin-left bg-[#0A6B5C] transition-transform duration-500 ${
-                    active ? 'scale-x-100' : 'scale-x-0'
-                  }`}
-                />
+                <p className="mt-3.5 text-[14px] leading-[1.85] text-[#4A433C]">
+                  {cap.description[lang]}
+                </p>
               </div>
-            )
-          })}
+
+              <div className="mt-7 flex flex-wrap gap-1.5 border-t border-[#171513]/10 pt-5">
+                {cap.tools.map((tool) => (
+                  <span
+                    key={tool}
+                    className="border border-[#171513]/14 px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-[#5C544B]"
+                  >
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
